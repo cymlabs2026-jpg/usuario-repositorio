@@ -1,6 +1,6 @@
 # Ontara Recupera: plan de integración (paso 1)
 
-Estado: **borrador para aprobación**. No hay código del módulo todavía. Fecha: 4 de diciembre de 2026.
+Estado: **aprobado el 4 de diciembre de 2026** con las opciones por defecto de la sección 10. No hay código del módulo todavía. Fecha: 4 de diciembre de 2026.
 
 Este documento responde al punto 2 del encargo: cómo está hecho hoy Ontara, qué archivos se crean o tocan, cómo
 encaja Recupera en las tres capas, qué entidades se reutilizan, qué dependencias entran, los riesgos y las preguntas
@@ -340,7 +340,7 @@ plan sin comentarlas, sigo con la recomendación de cada una.
 ## 11. Orden de trabajo propuesto (después de tu aprobación)
 
 1. ~~Plan y preguntas~~ (este documento).
-2. Ontología: `ontara/recupera/tablas.py`, entidades, estados y bitácora, con pruebas.
+2. ~~Ontología~~ (hecho 4 dic 2026): `ontara/recupera/tablas.py` (17 tablas), `ontologia.py` (empresa, terceros, auditorías), `hallazgos.py` (estados, permisos por rol, bitácora), 17 pruebas en `tests/test_recupera_ontologia.py`. El rol `analista` en el login entra en el paso 6, con la interfaz.
 3. Conectores: XML DIAN (incluido `AttachedDocument`), pagos, remisiones, recaudos, contratos; procedencia y Cloud
    Storage.
 4. Las 8 reglas con pruebas, sin Claude, usando `terminos_extraidos_por_claude.json` de la demo.

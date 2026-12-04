@@ -358,6 +358,7 @@ def _migrar(motor: Engine) -> None:
 
 
 def crear_motor(url: str | None = None) -> Engine:
+    from .recupera import tablas as _tablas_recupera  # noqa: F401  registra las tablas de Recupera en metadata
     motor = create_engine(url or config.database_url(), future=True)
     metadata.create_all(motor)
     _migrar(motor)
