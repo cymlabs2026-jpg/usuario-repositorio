@@ -1,0 +1,33 @@
+# Identidad visual de Ontara (C&M LABS). El resto del estilo está en app/estilo.py.
+[theme]
+base = "light"
+primaryColor = "#0F6B5C"
+backgroundColor = "#F7F6F2"
+secondaryBackgroundColor = "#EFEDE6"
+textColor = "#14202E"
+linkColor = "#0F6B5C"
+borderColor = "#E2DED3"
+showWidgetBorder = true
+baseRadius = "10px"
+buttonRadius = "8px"
+font = "Inter"
+headingFont = "Source Serif 4"
+codeFont = "JetBrains Mono"
+baseFontSize = 15
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+dataframeHeaderBackgroundColor = "#F2F0EA"
+chartCategoricalColors = ["#0F6B5C", "#1F3A5F", "#A8844A", "#B42318", "#5B6676", "#3E8E7E", "#7A93B8"]
+
+[theme.sidebar]
+backgroundColor = "#0E1A2B"
+secondaryBackgroundColor = "#1A2A40"
+textColor = "#E8ECF1"
+borderColor = "#24364F"
+primaryColor = "#5FC2AE"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false

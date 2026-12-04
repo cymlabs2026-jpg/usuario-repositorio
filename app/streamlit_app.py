@@ -17,9 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ontara import acceso, aprendizaje, asistente, caja, calidad, comercial, despacho, inventario, margen, paquetes, config, decisiones, impacto, ingesta, ontologia, reglas  # noqa: E402
 from ontara.db import cargas, crear_motor  # noqa: E402
+from app import estilo  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 
-st.set_page_config(page_title="Ontara · Cartera", page_icon="◆", layout="wide")
+st.set_page_config(page_title="Ontara · C&M LABS", page_icon="◆", layout="wide")
+estilo.aplicar()
 
 
 @st.cache_resource
@@ -91,27 +93,38 @@ def login() -> tuple[str, str]:
             st.logout()
         st.stop()
 
-    st.title("Ontara · Cartera")
+    izq, _, der = st.columns([1.15, 0.12, 1])
+    with izq:
+        estilo.ingreso_panel()
+    with der:
+        st.markdown('<div class="on-ingreso-form"><h2>Ingresar</h2><p>Acceso solo para personas autorizadas por '
+                    f'{config.nombre_empresa()}. Cada ingreso queda registrado.</p></div>', unsafe_allow_html=True)
+        _formulario_ingreso(lista, oidc)
+    st.stop()
+
+
+def _formulario_ingreso(lista: dict, oidc: list[str]):
     for prov in oidc:
-        if st.button(f"Entrar con {PROVEEDORES[prov]}", type="primary", key=f"login_{prov}"):
+        if st.button(f"Entrar con {PROVEEDORES[prov]}", type="primary", key=f"login_{prov}", use_container_width=True):
             st.login(prov)
     hay_claves = any(u.get("clave") for u in lista.values())
     if hay_claves:
         if oidc:
             st.caption("O con usuario y clave:")
-        with st.form("login"):
+        with st.form("login", border=False):
             u = st.text_input("Usuario")
             c = st.text_input("Clave", type="password")
-            if st.form_submit_button("Entrar"):
+            if st.form_submit_button("Entrar", type="primary", use_container_width=True):
                 rol = acceso.autenticar_con_clave(u, c, lista)
                 if rol:
                     _entrar(u.strip().lower(), rol, "clave")
                     st.rerun()
                 acceso.registrar(M, u, "fallido", "clave")
                 st.error("Usuario o clave incorrectos.")
+        st.caption(":material/lock: Las claves se guardan con hash PBKDF2, nunca en texto plano. Los intentos fallidos "
+                   "quedan en la bitácora de accesos.")
     if not oidc and not hay_claves:
         st.error("No hay forma de entrar configurada: agrega [auth] en secrets.toml o claves en ONTARA_USUARIOS.")
-    st.stop()
 
 
 def salir():
@@ -127,21 +140,20 @@ def salir():
 USUARIO, ROL = login()
 
 with st.sidebar:
-    st.markdown(f"### ◆ Ontara\n**{config.nombre_empresa()}**")
+    estilo.marca_lateral(config.nombre_empresa())
     paginas = ["Bandeja de decisiones", "Cargar datos", "Impacto", "Asistente", "Reglas", "Aprendizaje"]
     if ROL == "gerente":
         paginas.append("Accesos")
     pagina = st.radio("Ir a", paginas, label_visibility="collapsed")
-    st.caption(f"Sesión: {USUARIO} · {ROL}")
-    if not acceso.usuarios():
-        st.warning("Modo demostración: sin login. Configura ONTARA_USUARIOS antes de usar datos reales.")
-    elif st.button("Salir"):
+    estilo.sesion_lateral(USUARIO, ROL, demo=not acceso.usuarios(), anonimiza=config.anonimizar_ia())
+    if acceso.usuarios() and st.button("Cerrar sesión"):
         salir()
 
 
 # --- Cargar datos ---------------------------------------------------------------------
 def pagina_cargar():
-    st.header("Cargar datos")
+    estilo.encabezado("Cargar datos", "Sube un reporte de tu ERP o de Excel. Ontara reconoce las columnas y revisa la "
+                      "calidad antes de guardar nada.", "Integración")
     reportes = list(dict.fromkeys([p.reporte for p in ACTIVOS] + ["recaudos"]))
     tipo = st.radio("¿Qué reporte vas a cargar?", reportes, format_func=lambda t: paquetes.REPORTES[t]["nombre"],
                     horizontal=True)
@@ -224,9 +236,16 @@ def pagina_cargar():
 
 
 # --- Bandeja -----------------------------------------------------------------------------
+def _sello_corte() -> str:
+    with M.connect() as cx:
+        corte = cx.execute(select(cargas.c.fecha_corte).order_by(cargas.c.fecha_corte.desc()).limit(1)).scalar()
+    return f"Corte <b>{corte:%d/%m/%Y}</b>" if corte else "Sin datos cargados"
+
+
 def pagina_bandeja():
-    st.header("Bandeja de decisiones")
-    c0, c1 = st.columns([1, 1])
+    estilo.encabezado("Bandeja de decisiones", "Qué hacer hoy, en orden de prioridad, con la evidencia de cada "
+                      "recomendación y quién debe aprobarla.", "Decisiones", _sello_corte())
+    c0, c1 = st.columns([1.7, 1])
     paq = c0.segmented_control("Paquete", ["Todos", *(p.nombre for p in ACTIVOS)], default="Todos")
     filtro = c1.segmented_control("Estado", ["Abiertas", "Pendientes", "Todas"], default="Abiertas")
     paq_k = next((p.clave for p in ACTIVOS if p.nombre == paq), None)
@@ -252,17 +271,23 @@ def pagina_bandeja():
     utilidad = sum(d["saldo_vencido_inicial"] for d in lista if d["paquete"] == "margen")
     deficit = max((d["saldo_vencido_inicial"] for d in lista if d["tipo"] == "caja_bajo_minimo"), default=0)
     en_riesgo = sum(d["saldo_vencido_inicial"] for d in lista if d["tipo"] == "despachar_pedidos")
-    st.caption(f"{len(lista)} decisiones · {pesos(total)} vencidos en las de cobro · "
-               f"{pesos(cupo)} de cupo adicional sugerido · {pesos(riesgo)} de ventas trimestrales en riesgo "
-               f"en clientes que se están enfriando · {pesos(utilidad)} de utilidad en juego en margen"
-               + (f" · {pesos(deficit)} de caja por cubrir en la peor semana" if deficit else "")
-               + (f" · {pesos(en_riesgo)} en pedidos que no han salido a tiempo" if en_riesgo else ""))
+    altas = sum(1 for d in lista if d["prioridad"] >= 70)
+    kpis = [("Decisiones", len(lista), f"{altas} de prioridad alta", estilo.TINTA_2),
+            ("Vencido por cobrar", pesos(total), "en las decisiones de cobro", estilo.RIESGO),
+            ("Utilidad en juego", pesos(utilidad), "por margen bajo o descuentos", estilo.ALERTA),
+            ("Ventas en riesgo", pesos(riesgo), "clientes que se están enfriando", estilo.DORADO),
+            ("Cupo sugerido", pesos(cupo), "adicional a buenos pagadores", estilo.VERDE)]
+    if deficit:
+        kpis.append(("Caja por cubrir", pesos(deficit), "en la peor semana", estilo.RIESGO))
+    if en_riesgo:
+        kpis.append(("Pedidos atrasados", pesos(en_riesgo), "que no han salido a tiempo", estilo.ALERTA))
+    estilo.indicadores(kpis)
     for d in lista:
         ev = d["evidencia"]
-        icono = "🟢" if d["tipo"] in ("ampliar_cupo", "crecer_cliente", "excedente_de_caja") else "🔴" if d["prioridad"] >= 70 else \
-            "🟡" if d["prioridad"] >= 40 else "⚪"
-        clave = " ⭐" if ev.get("cliente_clave") else ""
-        gerente = " · aprueba gerente" if d["nivel_aprobacion"] == "gerente" else ""
+        color = "green" if d["tipo"] in ("ampliar_cupo", "crecer_cliente", "excedente_de_caja") else "red" \
+            if d["prioridad"] >= 70 else "orange" if d["prioridad"] >= 40 else "gray"
+        clave = " :orange-badge[:material/star: Clave]" if ev.get("cliente_clave") else ""
+        gerente = " · :blue-badge[:material/verified_user: Gerente]" if d["nivel_aprobacion"] == "gerente" else ""
         if d["tipo"] == "ampliar_cupo":
             detalle_tipo = f"{ev.get('uso_cupo_pct', 0):.0f}% del cupo usado"
         elif d["tipo"] == "recuperar_cliente":
@@ -296,8 +321,8 @@ def pagina_bandeja():
         else:
             detalle_tipo = f"{pesos(ev['saldo_vencido'])} vencidos · {ev['dias_mora_max']} días"
         quien_es = d["cliente"] or ev.get("producto") or ev.get("cliente") or ev.get("nombre_mostrar") or d["nit"]
-        titulo = (f"{icono} {d['prioridad']:.0f} · {quien_es}{clave} · {TIPO[d['tipo']]} · "
-                  f"{detalle_tipo} · {ESTADO[d['estado']]}{gerente}")
+        titulo = (f":{color}-badge[{d['prioridad']:.0f}] **{quien_es}**{clave} · {TIPO[d['tipo']]} · "
+                  f":gray[{detalle_tipo}] · {ESTADO[d['estado']]}{gerente}")
         with st.expander(titulo):
             tarjeta(d)
 
@@ -433,7 +458,7 @@ def grafico_caja(proy: pd.DataFrame, minimo: float, alto: int = 320):
     df["Semana"] = [f"S{s} · {pd.Timestamp(i):%d/%m}" for s, i in zip(df["semana"], df["inicio"])]
     df["Estado"] = ["Bajo el mínimo" if v < minimo else "Sobre el mínimo" for v in df["saldo_final"]]
     fig = px.bar(df, x="Semana", y="saldo_final", color="Estado", height=alto,
-                 color_discrete_map={"Bajo el mínimo": "#c0392b", "Sobre el mínimo": "#2e86c1"},
+                 color_discrete_map={"Bajo el mínimo": estilo.RIESGO, "Sobre el mínimo": estilo.TINTA_2},
                  labels={"saldo_final": "Saldo en bancos al final de la semana"})
     fig.add_hline(y=minimo, line_dash="dash", annotation_text="Caja mínima")
     fig.update_layout(legend_title_text="", margin=dict(t=10, b=10))
@@ -601,7 +626,8 @@ def acciones_y_historial(d: dict):
 
 # --- Impacto -------------------------------------------------------------------------------
 def pagina_impacto():
-    st.header("Impacto")
+    estilo.encabezado("Impacto", "Lo que cambió desde la línea base, medido en pesos y comparado contra el grupo de "
+                      "control.", "Resultados", _sello_corte())
     pestanas = st.tabs([p.nombre for p in ACTIVOS])
     for tab, paq in zip(pestanas, ACTIVOS):
         with tab:
@@ -805,7 +831,8 @@ def impacto_cartera():
 
 # --- Asistente -------------------------------------------------------------------------------
 def pagina_asistente():
-    st.header("Pregúntale a Ontara")
+    estilo.encabezado("Pregúntale a Ontara", "Respuestas en lenguaje natural sobre resultados ya calculados.",
+                      "Asistente")
     st.caption("Claude responde solo con cifras que ya calcularon las reglas. "
                + ("Los nombres y NIT de clientes se envían anonimizados." if config.anonimizar_ia()
                   else "⚠ La anonimización está desactivada."))
@@ -827,7 +854,8 @@ def pagina_asistente():
 
 # --- Reglas -----------------------------------------------------------------------------------
 def pagina_reglas():
-    st.header("Reglas")
+    estilo.encabezado("Reglas", "Los parámetros con que Ontara detecta y prioriza. Cada cambio queda versionado.",
+                      "Gobierno")
     paq = st.segmented_control("Paquete", [p.nombre for p in ACTIVOS], default=ACTIVOS[0].nombre) or ACTIVOS[0].nombre
     paq = next(p for p in ACTIVOS if p.nombre == paq)
     if paq.clave == "cartera":
@@ -942,7 +970,7 @@ def reglas_cartera():
 
 # --- Aprendizaje -----------------------------------------------------------------------------------
 def pagina_aprendizaje():
-    st.header("Aprendizaje")
+    estilo.encabezado("Aprendizaje", "Cuánta evidencia hay para que Ontara proponga mejores umbrales.", "Mejora continua")
     st.write("Ontara guarda en cada decisión las variables con que se detectó, lo que hizo el equipo y lo que "
              "pasó después. Con eso podrá proponer mejores umbrales (etapa 1) y entrenar modelos de pago y "
              "abandono (etapa 2). Todavía no cambia nada por su cuenta: aquí se ve cuánto falta.")
@@ -981,8 +1009,8 @@ def pagina_aprendizaje():
 
 # --- Accesos (solo gerente) ---------------------------------------------------------------------
 def pagina_accesos():
-    st.header("Bitácora de accesos")
-    st.caption("Quién entró, cuándo y cómo. Incluye intentos fallidos y cuentas no autorizadas.")
+    estilo.encabezado("Bitácora de accesos", "Quién entró, cuándo y cómo. Incluye intentos fallidos y cuentas no "
+                      "autorizadas.", "Seguridad")
     filas = acceso.bitacora(M)
     if not filas:
         st.info("Todavía no hay accesos registrados.")
@@ -994,3 +1022,4 @@ def pagina_accesos():
 
 {"Aprendizaje": pagina_aprendizaje, "Cargar datos": pagina_cargar, "Accesos": pagina_accesos, "Bandeja de decisiones": pagina_bandeja, "Impacto": pagina_impacto,
  "Asistente": pagina_asistente, "Reglas": pagina_reglas}[pagina]()
+estilo.pie(config.nombre_empresa())
