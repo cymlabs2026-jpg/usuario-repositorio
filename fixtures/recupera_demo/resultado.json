@@ -1,0 +1,324 @@
+{
+ "empresa": "Agroindustrial La Ceiba S.A.S. (ficticia)",
+ "periodo": "enero a junio de 2026",
+ "documentos": {
+  "facturas_recibidas": 461,
+  "facturas_emitidas": 60,
+  "pagos": 464,
+  "remisiones": 63,
+  "contratos": 3
+ },
+ "hallazgos": [
+  {
+   "tipo": "Precio distinto al pactado",
+   "lado": "Compras",
+   "referencia": "TRA-1007",
+   "contraparte": "Transportes del Valle S.A.S.",
+   "monto_cop": 119000,
+   "evidencia": "Facturado 1,950,000 vs 1,850,000 pactado (cl. TERCERA)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Precio distinto al pactado",
+   "lado": "Compras",
+   "referencia": "TRA-1029",
+   "contraparte": "Transportes del Valle S.A.S.",
+   "monto_cop": 119000,
+   "evidencia": "Facturado 1,950,000 vs 1,850,000 pactado (cl. TERCERA)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Precio distinto al pactado",
+   "lado": "Compras",
+   "referencia": "TRA-1063",
+   "contraparte": "Transportes del Valle S.A.S.",
+   "monto_cop": 119000,
+   "evidencia": "Facturado 1,950,000 vs 1,850,000 pactado (cl. TERCERA)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Precio distinto al pactado",
+   "lado": "Compras",
+   "referencia": "TRA-1071",
+   "contraparte": "Transportes del Valle S.A.S.",
+   "monto_cop": 119000,
+   "evidencia": "Facturado 1,950,000 vs 1,850,000 pactado (cl. TERCERA)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Precio distinto al pactado",
+   "lado": "Compras",
+   "referencia": "TRA-1164",
+   "contraparte": "Transportes del Valle S.A.S.",
+   "monto_cop": 119000,
+   "evidencia": "Facturado 1,950,000 vs 1,850,000 pactado (cl. TERCERA)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Precio distinto al pactado",
+   "lado": "Compras",
+   "referencia": "TRA-1190",
+   "contraparte": "Transportes del Valle S.A.S.",
+   "monto_cop": 119000,
+   "evidencia": "Facturado 1,950,000 vs 1,850,000 pactado (cl. TERCERA)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Descuento no aplicado",
+   "lado": "Compras",
+   "referencia": "Fletes mes 03/2026 (44 viajes)",
+   "contraparte": "Transportes del Valle S.A.S.",
+   "monto_cop": 4843300,
+   "evidencia": "44 viajes > 40; sin nota credito del 5 % (cl. CUARTA)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Descuento no aplicado",
+   "lado": "Compras",
+   "referencia": "AGR-1006",
+   "contraparte": "Agroinsumos del Pacifico S.A.S.",
+   "monto_cop": 157080,
+   "evidencia": "Pagada en 10 dias sin el 2 % de pronto pago (cl. 3)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Descuento no aplicado",
+   "lado": "Compras",
+   "referencia": "AGR-1016",
+   "contraparte": "Agroinsumos del Pacifico S.A.S.",
+   "monto_cop": 431970,
+   "evidencia": "Pagada en 5 dias sin el 2 % de pronto pago (cl. 3)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Descuento no aplicado",
+   "lado": "Compras",
+   "referencia": "AGR-1021",
+   "contraparte": "Agroinsumos del Pacifico S.A.S.",
+   "monto_cop": 259182,
+   "evidencia": "Pagada en 9 dias sin el 2 % de pronto pago (cl. 3)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Pago duplicado",
+   "lado": "Compras",
+   "referencia": "EMP-1016",
+   "contraparte": "Empaques Cali Ltda.",
+   "monto_cop": 1710030,
+   "evidencia": "Factura pagada 2 veces",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Pago duplicado",
+   "lado": "Compras",
+   "referencia": "MAN-1026",
+   "contraparte": "Mantenimientos Industriales MIV S.A.S.",
+   "monto_cop": 6178480,
+   "evidencia": "Factura pagada 2 veces",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Pago duplicado",
+   "lado": "Compras",
+   "referencia": "SEG-1015",
+   "contraparte": "Seguridad Privada Centinela Ltda.",
+   "monto_cop": 5589430,
+   "evidencia": "Factura pagada 2 veces",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Casi duplicado",
+   "lado": "Compras",
+   "referencia": "MAN1031",
+   "contraparte": "Mantenimientos Industriales MIV S.A.S.",
+   "monto_cop": 9049950,
+   "evidencia": "Igual a MAN-1003 (mismo valor y servicio, 6 dias despues)",
+   "metodo": "Reglas + Claude (Opus)"
+  },
+  {
+   "tipo": "Casi duplicado",
+   "lado": "Compras",
+   "referencia": "MAN1032",
+   "contraparte": "Mantenimientos Industriales MIV S.A.S.",
+   "monto_cop": 8526350,
+   "evidencia": "Igual a MAN-1027 (mismo valor y servicio, 6 dias despues)",
+   "metodo": "Reglas + Claude (Opus)"
+  },
+  {
+   "tipo": "Venta por debajo del contrato",
+   "lado": "Ventas",
+   "referencia": "LCE-5006",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 900000,
+   "evidencia": "Facturado 8,100/kg vs 8,400 pactado (cl. 2)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Venta por debajo del contrato",
+   "lado": "Ventas",
+   "referencia": "LCE-5007",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 450000,
+   "evidencia": "Facturado 8,100/kg vs 8,400 pactado (cl. 2)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Venta por debajo del contrato",
+   "lado": "Ventas",
+   "referencia": "LCE-5009",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 1350000,
+   "evidencia": "Facturado 8,100/kg vs 8,400 pactado (cl. 2)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Venta por debajo del contrato",
+   "lado": "Ventas",
+   "referencia": "LCE-5024",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 1200000,
+   "evidencia": "Facturado 8,100/kg vs 8,400 pactado (cl. 2)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Venta por debajo del contrato",
+   "lado": "Ventas",
+   "referencia": "LCE-5028",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 450000,
+   "evidencia": "Facturado 8,100/kg vs 8,400 pactado (cl. 2)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Venta por debajo del contrato",
+   "lado": "Ventas",
+   "referencia": "LCE-5036",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 450000,
+   "evidencia": "Facturado 8,100/kg vs 8,400 pactado (cl. 2)",
+   "metodo": "Reglas + Claude"
+  },
+  {
+   "tipo": "Despacho sin facturar",
+   "lado": "Ventas",
+   "referencia": "REM-2100",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 12600000,
+   "evidencia": "1,500 kg despachados el 2026-04-27 sin factura (cl. 3)",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Despacho sin facturar",
+   "lado": "Ventas",
+   "referencia": "REM-2101",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 21000000,
+   "evidencia": "2,500 kg despachados el 2026-03-08 sin factura (cl. 3)",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Despacho sin facturar",
+   "lado": "Ventas",
+   "referencia": "REM-2102",
+   "contraparte": "Distribuidora Andina S.A.",
+   "monto_cop": 21000000,
+   "evidencia": "2,500 kg despachados el 2026-06-15 sin factura (cl. 3)",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Cartera vencida sin gestion",
+   "lado": "Tesoreria",
+   "referencia": "LCE-5009",
+   "contraparte": "Cliente 860222333",
+   "monto_cop": 36450000,
+   "evidencia": "Vencida hace 126 dias, sin recaudo",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Cartera vencida sin gestion",
+   "lado": "Tesoreria",
+   "referencia": "LCE-5039",
+   "contraparte": "Cliente 901666777",
+   "monto_cop": 8900000,
+   "evidencia": "Vencida hace 109 dias, sin recaudo",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Cartera vencida sin gestion",
+   "lado": "Tesoreria",
+   "referencia": "LCE-5042",
+   "contraparte": "Cliente 901666777",
+   "monto_cop": 35600000,
+   "evidencia": "Vencida hace 164 dias, sin recaudo",
+   "metodo": "Reglas"
+  },
+  {
+   "tipo": "Cartera vencida sin gestion",
+   "lado": "Tesoreria",
+   "referencia": "LCE-5043",
+   "contraparte": "Cliente 901666777",
+   "monto_cop": 23000000,
+   "evidencia": "Vencida hace 132 dias, sin recaudo",
+   "metodo": "Reglas"
+  }
+ ],
+ "total_encontrado_cop": 200809772,
+ "total_sembrado_cop": 200809772,
+ "n_hallazgos": 28,
+ "n_sembradas": 28,
+ "etapas": [
+  {
+   "etapa": "1. Leer contratos",
+   "modelo": "Sonnet 5.5",
+   "llamadas": 3,
+   "tin": 1974,
+   "tout": 893,
+   "usd": 0.012877999999999999
+  },
+  {
+   "etapa": "2. Clasificar lineas",
+   "modelo": "Haiku 5.5",
+   "llamadas": 12,
+   "tin": 10350,
+   "tout": 8603,
+   "usd": 0.005336500000000001
+  },
+  {
+   "etapa": "3. Validar casos dudosos",
+   "modelo": "Opus 5.5",
+   "llamadas": 2,
+   "tin": 568,
+   "tout": 148,
+   "usd": 0.005232
+  },
+  {
+   "etapa": "4. Explicar hallazgos",
+   "modelo": "Sonnet 5.5",
+   "llamadas": 28,
+   "tin": 14006,
+   "tout": 7812,
+   "usd": 0.106132
+  },
+  {
+   "etapa": "5. Resumen ejecutivo",
+   "modelo": "Opus 5.5",
+   "llamadas": 1,
+   "tin": 2416,
+   "tout": 1143,
+   "usd": 0.032524
+  }
+ ],
+ "tokens_entrada": 29314,
+ "tokens_salida": 18599,
+ "costo_usd": 0.1621025,
+ "costo_cop": 567.35875,
+ "costo_lote_cop": 283.679375,
+ "ingenuo_usd": 0.729316,
+ "ingenuo_cop": 2552.6059999999998,
+ "xml_tokens": 364658,
+ "anual_usd": 5.511626052463212,
+ "anual_cop": 19290.691183621242,
+ "anual_lote_cop": 9645.345591810621,
+ "cop_usd": 3500,
+ "chars_por_token": 2.8
+}

@@ -6,6 +6,48 @@ Este documento responde al punto 2 del encargo: cómo está hecho hoy Ontara, qu
 encaja Recupera en las tres capas, qué entidades se reutilizan, qué dependencias entran, los riesgos y las preguntas
 que no se pueden resolver leyendo el código.
 
+**Versión 2 (4 dic 2026):** revisada con `demo_ontara_recupera.zip`, que ya está en `fixtures/recupera_demo/`. La
+sección 0 resume lo que la demo fija; las preguntas que respondió quedan marcadas en la sección 10.
+
+---
+
+## 0. Lo que fija la demo (Agroindustrial La Ceiba S.A.S., ficticia)
+
+Contenido: 461 facturas recibidas y 60 emitidas en XML UBL 2.1, 3 contratos en TXT, `pagos.csv` (464 filas),
+`remisiones.csv` (63), `recaudos.csv`, `terminos_extraidos_por_claude.json`, `_fugas_sembradas.json`, el detector de
+referencia (`detector.py`) y su salida (`resultado.json`, `hallazgos.csv`, `etapas.csv`, `escenarios.csv`). Período:
+enero a junio de 2026; fecha de corte de la auditoría: **15 de julio de 2026**.
+
+**Meta verificada en `resultado.json`:** 28 hallazgos, COP 200.809.772 = 96.859.772 recuperable + 103.950.000 de
+cartera en riesgo (4 facturas: LCE-5009, LCE-5039, LCE-5042, LCE-5043).
+
+| Tipo sembrado | N.º | Regla del plan | Cómo lo calcula la demo (y así lo hará el módulo) |
+| --- | --- | --- | --- |
+| Precio distinto al pactado | 6 | 1 | Fletes TRA a $1.950.000 vs. $1.850.000 pactado antes de IVA: (precio − pactado) × cantidad × 1,19 = $119.000 c/u |
+| Descuento no aplicado (volumen) | 1 | 2 | Marzo con 44 viajes > 40 y sin nota crédito: 5 % × **total facturado con IVA** del mes = $4.843.300 |
+| Descuento no aplicado (pronto pago) | 3 | 3 | Urea pagada ≤ 10 días por el valor completo: 2 % × total de la factura |
+| Pago duplicado | 3 | 4 | Misma factura en `pagos.csv` más de una vez: total × (pagos − 1) |
+| Casi duplicado | 2 | 5 | MAN1031 y MAN1032 (consecutivo sin guion) iguales a facturas de MAN de ≤ 15 días antes; monto = total de la factura repetida. Se excluyen los proveedores con contrato (fletes y urea), que es lo que evita las 218 falsas alarmas |
+| Venta por debajo del contrato | 6 | 6 | Pulpa a Distribuidora Andina bajo $8.400/kg: (pactado − facturado) × kg, sin IVA (excluido) |
+| Despacho sin facturar | 3 | 7 | Remisión que ninguna factura emitida cita en `cbc:Note` ("Remision REM-xxxx"): kg × $8.400 |
+| Cartera vencida sin gestión | 4 | 8 | Factura emitida sin recaudo con más de 60 días desde el vencimiento al corte; monto = total |
+
+Lo que la demo **no** trae: ningún `AttachedDocument`, ninguna nota crédito ni débito, ningún PDF ni DOCX, ningún
+reporte de cartera del módulo Cartera, y ninguna llamada real a Claude (el detector estima los tokens con 2,8
+caracteres por token; los precios coinciden con los del encargo y usa COP 3.500 por dólar).
+
+Consecuencias para el diseño:
+- **Regla 8 sin reporte de cartera.** La demo calcula la cartera abierta con las facturas emitidas menos los
+  recaudos. La regla 8 hará eso, y si el cliente además carga el reporte de cartera de Ontara, usa esas facturas con
+  saldo vía `reglas.resumen_por_cliente`. Cartera sigue sin cambios.
+- **Recaudos sin NIT.** `recaudos.csv` trae factura, fecha y valor, pero la plantilla `Recaudo` de Ontara exige NIT.
+  Recupera completa el NIT cruzando con la factura emitida antes del semáforo, sin cambiar la plantilla.
+- **Remisiones** traen remisión, fecha, NIT y kg (sin producto): el producto y el precio salen del contrato de venta.
+- **Fechas de vencimiento:** se usa `cbc:DueDate` del XML (en la demo coincide con emisión + 30 días).
+- **Base del descuento por volumen con IVA**, como la demo; queda como parámetro `volumen_base_incluye_iva: true`.
+- **Coincidencia con lo sembrado:** la prueba compara por tipo, referencia y monto; el descuento por volumen se
+  compara por mes ("Fletes marzo 2026"), porque no tiene número de factura.
+
 ---
 
 ## 1. Lo que hay hoy en el repositorio
@@ -86,7 +128,7 @@ ontara/recupera/
   borrado.py           # borrado verificable de los datos del cliente con constancia
   __main__.py          # CLI: python -m ontara.recupera auditar|borrar|honorarios ...
 reglas/recupera.yaml   # parámetros de las 8 reglas, tarifas, modelos, precios, tasa de cambio, tope de costo
-fixtures/recupera_demo/  # la demo de Agroindustrial La Ceiba (falta recibirla, ver P2)
+fixtures/recupera_demo/  # la demo de Agroindustrial La Ceiba (ya agregada, sin cambios)
 tests/recupera/        # pruebas por regla, parser XML, conectores, Claude simulado, estados, reportes, punta a punta
 docs/recupera/         # este plan, guía de operación, borrado y costos
 ```
@@ -117,7 +159,7 @@ No se modifican `reglas/cartera.yaml`, `decisiones.py` ni `reglas.py`.
 | XML DIAN UBL 2.1 | `fe_dian.py` con `defusedxml` (evita XXE). Si la raíz es `AttachedDocument`, saca el `Invoice`/`CreditNote`/`DebitNote` del `cac:Attachment/cac:ExternalReference/cbc:Description` (CDATA) y lo vuelve a parsear. Lee NIT emisor y receptor (`cac:AccountingSupplierParty` / `cac:AccountingCustomerParty`), número, CUFE (`cbc:UUID`), fechas, líneas, impuestos (`cac:TaxTotal`), total (`cac:LegalMonetaryTotal`), notas (`cbc:Note`, de donde se extrae la remisión con una expresión configurable) y la referencia de notas crédito/débito (`cac:BillingReference`). Emitida o recibida se decide comparando el NIT del emisor con el de `empresa` | `ingesta.a_nit`, `a_pesos` |
 | Contratos | `documentos.py`: `pypdf` para PDF con texto, `python-docx` para DOCX, TXT directo. Si una página de PDF no trae texto, se marca como imagen y solo esa página va a Claude como imagen | — |
 | Pagos a proveedores | Carga CSV/Excel con el objeto `PagoProveedor` (factura, NIT, fecha de pago, valor, referencia) | `ingesta`, `calidad`, `sugerir_mapeo`, `cargas.mapeo` |
-| Remisiones | Objeto `Remision` (remisión, fecha, NIT cliente, producto, cantidad) | Ídem |
+| Remisiones | Objeto `Remision` (remisión, fecha, NIT cliente, cantidad; producto opcional, si no viene sale del contrato de venta) | Ídem |
 | Recaudos | El objeto `Recaudo` y la tabla `recaudos` existentes | Conector de recaudos de aprendizaje |
 
 Reglas de la capa:
@@ -252,7 +294,7 @@ No se agregan BigQuery, Alembic ni un ORM.
 
 | # | Riesgo | Mitigación |
 | --- | --- | --- |
-| R1 | La demo no está en el repositorio ni en los archivos del proyecto, así que hoy no se puede verificar el criterio de 28/28 | Pedirla (P2) antes del paso 4 |
+| R1 | La demo no trae `AttachedDocument`, notas crédito, PDF ni DOCX, así que pasar 28/28 no prueba esos caminos | Pruebas propias con XML real (P3) y con contratos en PDF/DOCX hechos a partir de los TXT de la demo, avisando antes de agregarlos |
 | R2 | Falsos positivos en casi duplicadas (en la demo, 218 sin excluir recurrentes) | Exclusión por ítem recurrente con contrato, decisión de Opus y prueba específica de fletes |
 | R3 | La extracción de términos se equivoca y genera hallazgos falsos | Cada término guarda cláusula y confianza; los de baja confianza van a "dudas" y no generan hallazgos hasta revisarlos |
 | R4 | Enviar texto de contratos a la API con datos personales (Ley 1581) | Seudonimizar antes de enviar, cuenta comercial sin entrenamiento, revisión con abogado ya pendiente en el README |
@@ -266,51 +308,32 @@ No se agregan BigQuery, Alembic ni un ORM.
 
 ## 10. Preguntas
 
-**P1. PR abiertos.** ¿Fusiono primero el #8 (demo web) y el #9 (seguridad y seudonimización) y construyo Recupera
-sobre esa base? Recomiendo que sí, sobre todo el #9, porque Recupera usa el seudonimizador.
+### Resueltas con la demo
 
-**P2. Falta la demo.** No encontré `demo_ontara_recupera.zip` ni en el repositorio, ni en los archivos del proyecto, ni
-en la carpeta "Asistente Logistico" de tu computador. Necesito el zip con `generar_datos.py`, `detector.py`,
-`datos/_fugas_sembradas.json` y `terminos_extraidos_por_claude.json`. ¿Me lo subes al hilo o me dices en qué carpeta
-está? Mientras tanto puedo avanzar en ontología y conectores, pero no en el criterio de 28/28.
+- **P2. La demo:** recibida y agregada a `fixtures/recupera_demo/`.
+- **P10. Remisiones:** el cliente exporta un reporte de remisiones (remisión, fecha, NIT, cantidad); la regla 7 lo usa.
+  El reporte de pedidos de Despacho queda como alternativa futura.
+- **Detalles de cálculo** (IVA en precio y en descuento por volumen, fecha de corte, cómo se excluyen los recurrentes,
+  monto de cada tipo): fijados en la sección 0.
 
-**P3. XML DIAN real.** Para la prueba del parser necesito al menos un XML real dentro de `AttachedDocument` (ideal: una
-factura, una nota crédito y uno con varias líneas e IVA). Puede venir con NIT y nombres cambiados.
+### Abiertas, con la opción que tomo si no me dices otra cosa
 
-**P4. ¿Recupera en la bandeja de decisiones o aparte?** Propongo páginas propias ("Recupera: hallazgos") con su
-ciclo de vida, y no mezclar los hallazgos en la bandeja actual. ¿De acuerdo?
+La demo no trae estas respuestas porque son decisiones de negocio o de infraestructura. Para no frenar, si apruebas el
+plan sin comentarlas, sigo con la recomendación de cada una.
 
-**P5. Terceros.** Hoy `clientes` solo tiene clientes de venta. Propongo una tabla `terceros` nueva para clientes y
-proveedores, sin tocar `clientes`. La alternativa es agregar a `clientes` una columna de tipo de tercero. ¿Cuál
-prefieres?
-
-**P6. Seudonimización hacia Claude.** ¿Aplico el seudonimizador al texto de contratos y a las descripciones de
-línea antes de enviarlos (recomendado), o el contrato comercial con Anthropic y la revisión del abogado permiten
-enviar el texto tal cual? Los precios y cantidades salen en ambos casos.
-
-**P7. Roles.** ¿Quién valida hallazgos? Propongo un rol nuevo `analista` (C&M LABS) que valida, y que el `gerente` del
-cliente pueda ver todo pero no validar. ¿Los usuarios de la empresa cliente ven el informe de recuperación dentro de la
-app o solo se les entrega el archivo?
-
-**P8. Tarifas.**
-  a. "20 % sobre el excedente de COP 300 millones": ¿quiere decir que lo recuperado por encima de 300 millones paga 20 %
-     en vez de 25 %? ¿El umbral cuenta solo el recuperable o también cartera e impuestos?
-  b. ¿El umbral es por contrato con el cliente o por año?
-  c. Ninguna de las 8 reglas detecta recuperaciones de impuestos. ¿La tarifa de 15 % es para hallazgos que el
-     contador aliado registra a mano? Si es así, agrego "registrar hallazgo manual".
-  d. Descuento aplicado en un pago posterior: ¿el analista lo registra a mano o debo detectarlo cruzando pagos?
-
-**P9. Formato de los reportes.** ¿Excel para tablas y DOCX para cartas te sirve, o los quieres en PDF?
-
-**P10. Remisiones.** ¿El cliente piloto exporta un reporte de remisiones, o la regla 7 debería poder usar el reporte
-de pedidos de Despacho (fecha de despacho sin factura)?
-
-**P11. Cloud Storage.** ¿Ya existe un proyecto de GCP con un bucket por cliente, o lo defino en el despliegue
-(`ONTARA_BUCKET`) y lo dejo documentado?
-
-**P12. Fase de prevención mensual.** El reporte mensual requiere alertas "antes de pagar". ¿El cliente nos enviará el
-lote de pagos programados antes de girarlos (por ejemplo, el archivo de dispersión al banco), o la prevención se
-hace con las facturas recibidas que aún no se han pagado?
+| # | Pregunta | Si no dices otra cosa |
+| --- | --- | --- |
+| P1 | ¿Fusiono primero los PR #8 (demo web) y #9 (seguridad y seudonimización)? | Construyo sobre `main` y rebaso cuando se fusionen; Recupera usa el seudonimizador por una sola función para que el cambio del #9 no lo rompa |
+| P3 | XML DIAN real dentro de `AttachedDocument` (factura, nota crédito, varias líneas con IVA; con NIT y nombres cambiados) | **Este sí lo necesito de ti** para la prueba del parser. Mientras llega, pruebo con un `AttachedDocument` armado a mano según el anexo técnico de la DIAN y lo marco como provisional |
+| P4 | ¿Hallazgos en páginas propias o en la bandeja de decisiones? | Páginas propias |
+| P5 | Terceros: ¿tabla nueva o columna en `clientes`? | Tabla nueva `terceros`, sin tocar `clientes` |
+| P6 | ¿Seudonimizar el texto de contratos y descripciones antes de enviarlos a Claude? | Sí: nombres y NIT se reemplazan por alias; precios, cantidades y cláusulas salen tal cual |
+| P7 | ¿Quién valida? ¿El cliente ve el informe en la app? | Rol nuevo `analista` (C&M LABS) valida; el `gerente` del cliente ve todo pero no valida; el informe se entrega como archivo |
+| P8 | Tarifas: (a) ¿lo recuperado por encima de COP 300 millones paga 20 % en vez de 25 %? (b) ¿umbral por contrato o por año? (c) ¿la tarifa de impuestos es para hallazgos manuales del contador? (d) ¿el descuento en un pago posterior lo registra el analista? | (a) Sí, y el umbral cuenta solo el recuperable; (b) por contrato; (c) sí, agrego "registrar hallazgo manual"; (d) sí, a mano. Todo queda en configuración |
+| P9 | Formato de reportes | Excel para tablas y seguimiento, DOCX para cartas |
+| P11 | Cloud Storage | Variable `ONTARA_BUCKET` por cliente; en local, una carpeta. Lo documento en el despliegue |
+| P12 | Prevención mensual "antes de pagar" | Con las facturas recibidas aún sin pagar; si el cliente puede enviar el archivo de pagos programados, se agrega después |
+| P13 | **Nueva.** La demo estima tokens; el encargo pide tokens reales en la corrida de punta a punta. ¿Hay una clave de la cuenta comercial de C&M LABS para correrla? | Las pruebas usan respuestas grabadas y no gastan tokens. La corrida con tokens reales se hace cuando haya clave en Secret Manager (o en `ANTHROPIC_API_KEY` local) |
 
 ---
 

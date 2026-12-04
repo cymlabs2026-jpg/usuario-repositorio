@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>REP-1026</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">299c72149c9b7b1ddb96cb9071c7db967357d7a87313c18ac2868836e5ebd339c9d9cbe0cbf37afd176f9b926fc6abf6</cbc:UUID>
+  <cbc:IssueDate>2026-01-30</cbc:IssueDate>
+  <cbc:DueDate>2026-03-01</cbc:DueDate>
+  <cbc:Note></cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Repuestos Agricolas del Sur S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">800181920</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">260300</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">1370000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">1630300</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="UND">1</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">1370000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Servicio/insumo servicio periodo 01</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">1370000</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>

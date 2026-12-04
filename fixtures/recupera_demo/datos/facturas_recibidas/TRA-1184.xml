@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>TRA-1184</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">a7f960ea4e5d08973077f2e2653872745e1a2c3719ce4e8b841020653a54d5e6134daab9ab529f496af8378c60c5cbd7</cbc:UUID>
+  <cbc:IssueDate>2026-05-17</cbc:IssueDate>
+  <cbc:DueDate>2026-06-16</cbc:DueDate>
+  <cbc:Note></cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Transportes del Valle S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">900111222</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">351500</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">1850000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">2201500</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="VJE">1</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">1850000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Flete tractomula Palmira - Buenaventura</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">1850000</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>

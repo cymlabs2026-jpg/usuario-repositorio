@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>PAP-1019</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">275abd5aea5514872a0223133603121f10e010367e941d384300f2413e671d68a52ae8b9658428b9986b6113f2dc5ba2</cbc:UUID>
+  <cbc:IssueDate>2026-06-16</cbc:IssueDate>
+  <cbc:DueDate>2026-07-16</cbc:DueDate>
+  <cbc:Note></cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Papeleria El Escritorio S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">900121314</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">182210</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">959000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">1141210</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="UND">1</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">959000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Servicio/insumo servicio periodo 06</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">959000</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>

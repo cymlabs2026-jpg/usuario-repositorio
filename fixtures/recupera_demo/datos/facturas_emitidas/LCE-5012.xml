@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>LCE-5012</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">a233d4525debc1b8aac01307c80400f0ecd622ad7f397a038a325273485436fc6d7ff5411407ae1895e0363dfd4b2ecc</cbc:UUID>
+  <cbc:IssueDate>2026-01-30</cbc:IssueDate>
+  <cbc:DueDate>2026-03-01</cbc:DueDate>
+  <cbc:Note>Remision REM-2012</cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Distribuidora Andina S.A.</cbc:RegistrationName><cbc:CompanyID schemeName="31">860222333</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">0</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">25200000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">25200000</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="KGM">3000</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">25200000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Pulpa de maracuya congelada x kg</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">8400</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>

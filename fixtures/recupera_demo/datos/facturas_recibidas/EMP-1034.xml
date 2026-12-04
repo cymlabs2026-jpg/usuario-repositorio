@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>EMP-1034</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">45388849888c872c2b2160a27390622f3bb168d9f2171fafde3c17de66493682f0ca18fe14822a7cf22bf46591b972ca</cbc:UUID>
+  <cbc:IssueDate>2026-06-09</cbc:IssueDate>
+  <cbc:DueDate>2026-07-09</cbc:DueDate>
+  <cbc:Note></cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Empaques Cali Ltda.</cbc:RegistrationName><cbc:CompanyID schemeName="31">800555666</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">1034170</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">5443000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">6477170</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="UND">1</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">5443000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Servicio/insumo empaque periodo 06</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">5443000</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>SEG-1013</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">4c4fffb7ee7f58a446a08d2be6aa0a7e172be14aa9d8437e3c13aca0f5cde059495494622c6c6d19c2b99c4b5d51e4f3</cbc:UUID>
+  <cbc:IssueDate>2026-06-07</cbc:IssueDate>
+  <cbc:DueDate>2026-07-07</cbc:DueDate>
+  <cbc:Note></cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Seguridad Privada Centinela Ltda.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901151617</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">1561990</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">8221000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">9782990</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="UND">1</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">8221000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Servicio/insumo servicio periodo 06</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">8221000</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>
