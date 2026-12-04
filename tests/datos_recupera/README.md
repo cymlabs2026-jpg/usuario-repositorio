@@ -1,5 +1,5 @@
 # Datos de prueba de Recupera
 
-Los dos `attached_*_provisional.xml` son contenedores `AttachedDocument` armados a mano según la estructura del
-anexo técnico de la DIAN, con documentos de la demo ficticia. Son **provisionales**: se reemplazan por XML reales
-(con NIT y nombres cambiados) cuando lleguen.
+Los dos `attached_*_provisional.xml` son contenedores `AttachedDocument` armados a mano con documentos de la demo
+ficticia. La factura ya está cubierta también por las 500 facturas de `fixtures/recupera_dian_500/`, generadas
+según el anexo técnico. La **nota crédito** sigue siendo provisional: esa muestra no trae notas crédito ni débito.
