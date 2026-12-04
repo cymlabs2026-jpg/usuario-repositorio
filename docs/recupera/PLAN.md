@@ -1,6 +1,6 @@
 # Ontara Recupera: plan de integración (paso 1)
 
-Estado: **aprobado el 4 de diciembre de 2026** con las opciones por defecto de la sección 10. No hay código del módulo todavía. Fecha: 4 de diciembre de 2026.
+Estado: **aprobado el 4 de diciembre de 2026** con las opciones por defecto de la sección 10. Avance por paso en la sección 11. Fecha: 4 de diciembre de 2026.
 
 Este documento responde al punto 2 del encargo: cómo está hecho hoy Ontara, qué archivos se crean o tocan, cómo
 encaja Recupera en las tres capas, qué entidades se reutilizan, qué dependencias entran, los riesgos y las preguntas
