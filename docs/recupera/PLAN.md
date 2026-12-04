@@ -1,0 +1,330 @@
+# Ontara Recupera: plan de integración (paso 1)
+
+Estado: **borrador para aprobación**. No hay código del módulo todavía. Fecha: 4 de diciembre de 2026.
+
+Este documento responde al punto 2 del encargo: cómo está hecho hoy Ontara, qué archivos se crean o tocan, cómo
+encaja Recupera en las tres capas, qué entidades se reutilizan, qué dependencias entran, los riesgos y las preguntas
+que no se pueden resolver leyendo el código.
+
+---
+
+## 1. Lo que hay hoy en el repositorio
+
+| Tema | Cómo está hecho | Consecuencia para Recupera |
+| --- | --- | --- |
+| Lenguaje y frameworks | Python 3.12, pandas, SQLAlchemy 2 (Core, sin ORM), Streamlit 1.42 con `st.login`, PyYAML, Plotly, SDK `anthropic` 2.x (2.17 instalado), pytest | Recupera se escribe igual: Python, SQLAlchemy Core, Streamlit, pytest |
+| Base de datos | **PostgreSQL por cliente en Cloud SQL** (`DATABASE_URL`), SQLite local y en pruebas. **No hay BigQuery** | Los datos normalizados van a la misma base del cliente, no a BigQuery (ver §8) |
+| Aislamiento por cliente | "Un cliente = un servicio de Cloud Run + una base". No hay columna `empresa_id` en ninguna tabla | El aislamiento ya está dado por el despliegue; `Empresa` no necesita ser una tabla multi-cliente (ver §4) |
+| Migraciones | `metadata.create_all` + `db._migrar` (agrega columnas nuevas con valor por defecto o vacías). No hay Alembic | Las tablas nuevas se crean solas; se sigue esa convención (ver riesgo R6) |
+| Capa 1, integración | `ontara/ingesta.py` (lee CSV/Excel, pesos `$ 1.234.567,50`, NIT con DV, fechas día/mes/año), `ontara/calidad.py` (semáforo de 8 validaciones con número de fila) | Se reutilizan tal cual para pagos, remisiones y recaudos |
+| Capa 2, ontología | `plantillas/comercial.yaml` define objetos (Factura, Venta, LineaVenta, Recaudo, CuentaPorPagar, Existencia, Pedido) con sinónimos de columnas; `ontologia.sugerir_mapeo` propone el mapeo sin IA; el mapeo elegido se guarda en `cargas.mapeo` | El "mapeo de columnas configurable por cliente" ya existe; se agregan los objetos `PagoProveedor` y `Remision` |
+| Capa 2, reglas | `reglas/<paquete>.yaml` con `parametros` y `descripciones`; versiones por cliente en la tabla `reglas_version`; la página Reglas se arma sola | Los parámetros de las 8 reglas, tarifas y modelos de Claude van en `reglas/recupera.yaml` y se versionan igual |
+| Capa 3, aplicación | `ontara/decisiones.py` (memoria de decisiones con estados `pendiente → aprobada/ajustada → ejecutada`, `acciones` con usuario y fecha), `paquetes.py` (registro de paquetes), `app/streamlit_app.py` (bandeja, cargar, impacto, asistente, reglas, aprendizaje, accesos) | Recupera tiene su propio ciclo de vida (ver §4.3), pero reutiliza el patrón de bitácora y la app |
+| Cartera | `decisiones.detectar_cartera` + `reglas.evaluar_cartera` + `reglas.resumen_por_cliente` sobre la tabla `facturas` (foto de facturas con saldo por corte). Recaudos: tabla `recaudos` y `aprendizaje.recaudos_por_factura` | La regla 8 lee estas mismas tablas y funciones, sin cambiarlas |
+| Claude | `ontara/asistente.py`: chat con 4 herramientas de solo lectura, modelo en `ONTARA_MODELO`, **seudonimización** de nombres y NIT antes de salir a la API (Ley 1581), registro en `consultas_ia` | Recupera usa el mismo cliente del SDK y el mismo seudonimizador; agrega su registro de uso con tokens y costo |
+| Google Cloud | `Dockerfile` para Cloud Run; `ANTHROPIC_API_KEY`, `DATABASE_URL` y usuarios se montan desde **Secret Manager** con `--set-secrets` (README) | La clave de Claude ya está fuera del código; no se usa Cloud Storage todavía |
+| Acceso | `ontara/acceso.py`: login Google/Microsoft o clave PBKDF2, roles `lider` y `gerente`, bitácora `accesos` | Se agrega un rol para el analista que valida hallazgos (pregunta P7) |
+| Pruebas | `pytest` en `tests/`, base SQLite en memoria (`conftest.motor`). Hoy: **120 pruebas pasan** | Cada regla y cada conector de Recupera tendrán sus pruebas en `tests/recupera/` |
+| PR abiertos | #8 (demo web en Streamlit Cloud) y #9 (seguridad de acceso, grupo de control, **seudonimización sin fugas**) siguen sin fusionar. #9 toca `asistente.py`, `config.py`, `db.py`, `acceso.py` y la app | Conviene fusionarlos antes del paso 2 para no construir sobre un seudonimizador que va a cambiar (pregunta P1) |
+
+---
+
+## 2. Dónde choca el encargo con el repositorio (se sigue la convención del repositorio)
+
+1. **BigQuery → PostgreSQL por cliente.** El encargo dice "la base que ya use Ontara (BigQuery si no hay otra)". Ya hay
+   otra: Cloud SQL PostgreSQL, una por cliente. Recupera escribe ahí. Los volúmenes de una empresa mediana (decenas de
+   miles de facturas al año) caben sin problema.
+2. **`Empresa` como tabla.** Ontara no es multi-cliente dentro de una base: cada cliente tiene su despliegue. Propongo
+   una tabla `empresa` de **una sola fila** con NIT, razón social y tarifas pactadas con C&M LABS, para que los reportes
+   y honorarios la referencien. No se agrega `empresa_id` a las tablas.
+3. **`Factura` y `Recaudo` de cartera tienen otro grano.** La tabla `facturas` de cartera es una foto por corte de las
+   facturas **con saldo** (sin CUFE ni líneas). Recupera necesita la factura electrónica completa, emitida o recibida,
+   con líneas e impuestos. Se crea `facturas_fe` (deduplicada por CUFE) y se cruza con la de cartera por NIT + número.
+   `recaudos` sí se reutiliza tal cual, con su conector.
+4. **`Hallazgo` no es una `Decision`.** Los estados son distintos (`validado`, `presentado`, `reclamado`, `cobrado`,
+   `honorario_facturado`…) y el monto se mide en dinero recuperado, no en saldo vencido. Forzarlo en `decisiones`
+   rompería la bandeja y las métricas de los paquetes. Propongo tablas propias con el mismo patrón de bitácora
+   (`hallazgo_eventos` ≈ `acciones`). Recupera **no** se registra como paquete en `paquetes.REGISTRO`; se activa
+   agregando `recupera` a `ONTARA_PAQUETES` y la app muestra sus páginas (pregunta P4).
+5. **Parámetros "en configuración".** En Ontara eso significa `reglas/recupera.yaml` + `reglas_version` (versionado,
+   editable por el gerente desde la app). Ahí van umbrales, tarifas, modelos, precios por millón de tokens, tasa de
+   cambio y tope de costo. Nada de eso queda en el código.
+6. **Seudonimización hacia Claude.** El asistente actual nunca envía nombres ni NIT reales. Para extraer términos de un
+   contrato, Claude tiene que leer el texto, que trae razones sociales, NIT y a veces nombres de personas. Propongo
+   aplicar el mismo seudonimizador al texto del contrato y a las descripciones de línea antes de enviarlos (los montos
+   y precios sí salen, porque son lo que hay que entender) (pregunta P6).
+
+---
+
+## 3. Archivos que se crean o tocan
+
+### Nuevos
+
+```
+ontara/recupera/
+  __init__.py
+  tablas.py            # Capa 2: tablas de la ontología de Recupera, sobre db.metadata
+  fe_dian.py           # Capa 1: parser XML UBL 2.1 (Invoice, CreditNote, DebitNote, AttachedDocument con CDATA)
+  documentos.py        # Capa 1: texto de contratos (PDF con texto, DOCX, TXT; PDF imagen -> visión de Claude)
+  archivos.py          # Capa 1: guardar originales en Cloud Storage (local en desarrollo) y registrar procedencia
+  conectores.py        # Capa 1: cargas de pagos, remisiones y recaudos (reusa ingesta + calidad + plantilla)
+  ontologia.py         # Capa 2: normalizar a entidades, cruzar líneas con ItemContractual, deduplicar por CUFE
+  reglas/
+    __init__.py        # registro de las 8 reglas: detectar(contexto, parametros) -> list[HallazgoPropuesto]
+    precio_compra.py, descuento_volumen.py, pronto_pago.py, pago_duplicado.py,
+    casi_duplicada.py, venta_bajo_contrato.py, despacho_sin_facturar.py, cartera_riesgo.py
+  claude/
+    __init__.py
+    cliente.py         # SDK anthropic: conteo de tokens, caché de prompts, Batch API, reintento, tope de costo
+    esquemas.py        # esquemas JSON de salida de las 5 etapas y su validación
+    etapas.py          # extraer_terminos, clasificar_lineas, decidir_dudosos, explicar_hallazgo, resumen_ejecutivo
+    prompts/*.md       # instrucciones fijas de cada etapa (cacheables)
+  auditoria.py         # orquesta una corrida: ingesta -> ontología -> reglas -> Claude -> hallazgos
+  hallazgos.py         # estados, transiciones, validación del analista, bitácora de quién vio o cambió
+  honorarios.py        # cálculo de honorarios desde hallazgos cobrados
+  reportes.py          # diagnóstico, informe de recuperación (con cartas modelo), reporte mensual de prevención
+  borrado.py           # borrado verificable de los datos del cliente con constancia
+  __main__.py          # CLI: python -m ontara.recupera auditar|borrar|honorarios ...
+reglas/recupera.yaml   # parámetros de las 8 reglas, tarifas, modelos, precios, tasa de cambio, tope de costo
+fixtures/recupera_demo/  # la demo de Agroindustrial La Ceiba (falta recibirla, ver P2)
+tests/recupera/        # pruebas por regla, parser XML, conectores, Claude simulado, estados, reportes, punta a punta
+docs/recupera/         # este plan, guía de operación, borrado y costos
+```
+
+### Se tocan (cambios aditivos)
+
+| Archivo | Cambio | ¿Cambia el comportamiento actual? |
+| --- | --- | --- |
+| `ontara/db.py` | `crear_motor` importa `ontara.recupera.tablas` para que `create_all` cree las tablas nuevas | No |
+| `plantillas/comercial.yaml` | Objetos nuevos `PagoProveedor` y `Remision` con sus sinónimos | No (objetos nuevos) |
+| `ontara/paquetes.py` | `REPORTES` gana `pagos_proveedores` y `remisiones` | No |
+| `ontara/acceso.py` | Rol nuevo `analista` (pregunta P7) | No para `lider` y `gerente` |
+| `ontara/config.py` | `recupera_activo()`, bucket de Cloud Storage (`ONTARA_BUCKET`) | No |
+| `app/streamlit_app.py` | Páginas nuevas, visibles solo con `recupera` activo: "Recupera: cargar", "Recupera: hallazgos" (evidencia lado a lado), "Recupera: reportes y honorarios" | No para las páginas actuales |
+| `requirements.txt`, `README.md` | Dependencias y sección de Recupera | No |
+
+**Cartera no cambia.** La regla 8 llama a `reglas.resumen_por_cliente` y lee `facturas` y `recaudos` en modo lectura.
+No se modifican `reglas/cartera.yaml`, `decisiones.py` ni `reglas.py`.
+
+---
+
+## 4. Las tres capas
+
+### 4.1 Capa de integración (solo lectura)
+
+| Fuente | Cómo entra | Reutiliza |
+| --- | --- | --- |
+| XML DIAN UBL 2.1 | `fe_dian.py` con `defusedxml` (evita XXE). Si la raíz es `AttachedDocument`, saca el `Invoice`/`CreditNote`/`DebitNote` del `cac:Attachment/cac:ExternalReference/cbc:Description` (CDATA) y lo vuelve a parsear. Lee NIT emisor y receptor (`cac:AccountingSupplierParty` / `cac:AccountingCustomerParty`), número, CUFE (`cbc:UUID`), fechas, líneas, impuestos (`cac:TaxTotal`), total (`cac:LegalMonetaryTotal`), notas (`cbc:Note`, de donde se extrae la remisión con una expresión configurable) y la referencia de notas crédito/débito (`cac:BillingReference`). Emitida o recibida se decide comparando el NIT del emisor con el de `empresa` | `ingesta.a_nit`, `a_pesos` |
+| Contratos | `documentos.py`: `pypdf` para PDF con texto, `python-docx` para DOCX, TXT directo. Si una página de PDF no trae texto, se marca como imagen y solo esa página va a Claude como imagen | — |
+| Pagos a proveedores | Carga CSV/Excel con el objeto `PagoProveedor` (factura, NIT, fecha de pago, valor, referencia) | `ingesta`, `calidad`, `sugerir_mapeo`, `cargas.mapeo` |
+| Remisiones | Objeto `Remision` (remisión, fecha, NIT cliente, producto, cantidad) | Ídem |
+| Recaudos | El objeto `Recaudo` y la tabla `recaudos` existentes | Conector de recaudos de aprendizaje |
+
+Reglas de la capa:
+- **Nunca sale un XML a Claude.** A Claude solo le llegan descripciones de línea (para clasificar) y texto de contratos.
+- Deduplicación por CUFE con restricción única en `facturas_fe.cufe`; las facturas sin CUFE (anteriores a la FE o
+  de exportes del ERP) se deduplican por NIT + número normalizado.
+- Originales en Cloud Storage bajo `gs://<bucket del cliente>/originales/<sha256>`; en local, una carpeta. La tabla
+  `archivos` guarda nombre, hash, tipo y ruta.
+- **Procedencia**: cada fila normalizada guarda `archivo_id` y su ubicación (`fila` para CSV/Excel, `xpath`/línea para
+  XML, `pagina` para PDF). La evidencia de un hallazgo apunta a esas ubicaciones.
+
+### 4.2 Capa de ontología
+
+| Entidad del encargo | Tabla | Nueva o reutilizada |
+| --- | --- | --- |
+| `Empresa` | `empresa` (una fila) | Nueva (ver §2.2) |
+| `Tercero` | `terceros` (nit, nombre, es_cliente, es_proveedor) | Nueva; se alimenta también desde `clientes` sin cambiarla (pregunta P5) |
+| `Contrato` | `contratos` (tercero, lado compra/venta, vigencia, archivo) | Nueva |
+| `TerminoContractual` | `terminos_contractuales` (tipo, valor JSON, cláusula textual, página, confianza, origen claude/manual) | Nueva |
+| `ItemContractual` | `items_contractuales` (id, descripción, unidad, precio, incluye_iva, vigencia) | Nueva |
+| `Factura` emitida o recibida | `facturas_fe` (cufe, tipo, dirección, nit emisor/receptor, número, fechas, subtotal, impuestos, total, nota, remisión) | Nueva; se cruza con `facturas` de cartera por NIT + número |
+| `LineaFactura` | `lineas_fe` (factura, n.º línea, descripción, cantidad, unidad, precio, item_contractual_id, confianza) | Nueva |
+| `NotaCredito` | `facturas_fe` con tipo `nota_credito`/`nota_debito` y referencia a la factura | Nueva (misma tabla) |
+| `Pago` | `pagos_proveedor` | Nueva |
+| `Remision` | `remisiones` | Nueva |
+| `Recaudo` | `recaudos` | **Reutilizada** |
+| `Hallazgo` | `hallazgos` (tipo 1-8, lado, tercero, monto, categoría recuperable/en_riesgo, estado, regla_version_id, auditoria_id, propuesto_por regla/claude) | Nueva |
+| `Evidencia` | `evidencias` (hallazgo, documento y ubicación, cláusula, cálculo en JSON) | Nueva |
+| `Reclamo`, `Recuperacion` | `reclamos` (carta, fecha, canal, respuesta), `recuperaciones` (tipo dinero/nota_credito/descuento, valor, fecha, soporte) | Nuevas |
+| Bitácora de hallazgos | `hallazgo_eventos` (quién vio o cambió, cuándo, de qué estado a cuál, motivo) | Nueva, mismo patrón que `acciones` |
+| `Auditoria` | `auditorias` (período, modo histórico/mensual, estado, tope de costo, totales) | Nueva |
+| `UsoClaude` | `uso_claude` (auditoría, etapa, modelo, lote o batch id, tokens de entrada, de salida, de caché leída y escrita, costo USD y COP) | Nueva. `consultas_ia` sigue siendo solo del asistente |
+
+### 4.3 Estados de un hallazgo
+
+```
+detectado → validado → presentado → reclamado → aceptado → cobrado → honorario_facturado
+     └──────────┴───────────┴───────────┴───────────┴──→ descartado (con motivo)
+```
+
+- Solo un analista (o el gerente) pasa de `detectado` a `validado`, y solo después de abrir la evidencia lado a lado
+  (factura, cláusula, cálculo); la app registra el evento "vio la evidencia" antes de habilitar el botón.
+- `presentado` exige `validado`. `cobrado` exige al menos una `Recuperacion` registrada.
+- La cartera en riesgo (tipo 8) usa el mismo ciclo, pero vive en su propia categoría y nunca se suma al recuperable.
+
+### 4.4 Capa de aplicación: el detector
+
+Cada regla es una función pura sobre un contexto (facturas, líneas, contratos, pagos, remisiones, recaudos ya
+normalizados) y los parámetros de `reglas/recupera.yaml`, y devuelve hallazgos con monto, evidencia y cláusula.
+Se prueban sin base de datos y sin Claude.
+
+| # | Regla | Datos que usa | Parámetros |
+| --- | --- | --- | --- |
+| 1 | Precio distinto al pactado | `lineas_fe` recibidas con `item_contractual_id`, `items_contractuales` vigentes | tolerancia en pesos o %, IVA |
+| 2 | Descuento por volumen no aplicado | facturas del período por proveedor, términos de volumen, notas crédito | plazo para la nota crédito |
+| 3 | Pronto pago no tomado | `pagos_proveedor` vs. fecha de factura y término de pronto pago | — |
+| 4 | Pago duplicado | `pagos_proveedor` agrupados por CUFE o número normalizado | normalización del número |
+| 5 | Casi duplicada | mismo proveedor y total, descripción equivalente, ≤ 15 días, distinto número; **excluye ítems recurrentes con contrato**. Candidatos a Claude Opus | días, ítems recurrentes |
+| 6 | Venta bajo contrato | `lineas_fe` emitidas vs. contrato de venta del cliente | tolerancia |
+| 7 | Despacho sin facturar | `remisiones` sin factura que las referencie en la nota, pasado el plazo | plazo de facturación |
+| 8 | Cartera vencida sin gestión | `facturas` de cartera + `recaudos`, vía `reglas.resumen_por_cliente` | días después del vencimiento (60) |
+
+---
+
+## 5. Cómo se usa Claude
+
+- Mismo SDK (`anthropic`) y misma clave (`ANTHROPIC_API_KEY` desde Secret Manager, ya documentado en el despliegue).
+- Modelos por etapa en `reglas/recupera.yaml`: extraer términos `claude-sonnet-5-5`, clasificar líneas
+  `claude-haiku-5-5` (lotes de 25 facturas), decidir dudosos `claude-opus-5-5`, explicar hallazgos `claude-sonnet-5-5`,
+  resumen ejecutivo `claude-opus-5-5`.
+- **Salidas estructuradas** con esquema JSON (salidas estructuradas de la API) y validación propia con `jsonschema`;
+  si no valida, un reintento; si vuelve a fallar, el ítem queda marcado "revisión humana".
+- **Caché de prompts** (`cache_control`) sobre las instrucciones fijas y el catálogo contractual de cada proveedor.
+- **Batch API** (Message Batches) para auditorías históricas; tiempo real para la prevención mensual.
+- **Conteo de tokens** (`messages.count_tokens`) antes de cada lote para estimar el costo y respetar el **tope por
+  auditoría**: si el siguiente lote lo pasa, la auditoría queda `pausada` y se avisa en la app.
+- Cada llamada guarda en `uso_claude` los tokens reales que devuelve la API (`usage`, incluidos los de caché) y el
+  costo con los precios y la tasa de cambio de la configuración.
+- Claude **propone**; el código calcula el monto y el analista valida. Claude nunca crea un hallazgo en estado distinto
+  de `detectado`, y nunca calcula un monto: el monto sale de la regla.
+- En las pruebas, Claude se simula con respuestas grabadas; las pruebas no gastan tokens ni necesitan clave.
+
+---
+
+## 6. Reportes y honorarios
+
+1. **Diagnóstico** (antes de firmar): totales por tipo de fuga, recuperable y en riesgo por separado. Se genera desde
+   una consulta que **solo agrega** (no lee números, NIT ni nombres) y una prueba verifica que el archivo no contenga
+   ningún número de factura, NIT o nombre de tercero de la base.
+2. **Informe de recuperación**: hallazgos validados agrupados por contraparte, con factura, cláusula, cálculo y
+   soporte; carta modelo de reclamo por proveedor (borrador de Claude, editable); facturas por emitir (tipo 7); tabla
+   de seguimiento.
+3. **Reporte mensual de prevención**: alertas antes de pagar o facturar, dinero evitado y acumulado del año.
+
+Formato propuesto: Excel (ya está `openpyxl`) para tablas y seguimiento, y DOCX para las cartas (pregunta P9).
+
+Honorarios: desde los hallazgos en `cobrado`, con las tarifas de `empresa`/`reglas/recupera.yaml` (25 % recuperable,
+10 % cartera, 15 % impuestos, 20 % sobre el excedente de COP 300 millones; ver P8). Al facturar, los hallazgos pasan a
+`honorario_facturado`.
+
+---
+
+## 7. Seguridad y cumplimiento
+
+- Solo lectura sobre los sistemas del cliente: Recupera solo recibe archivos exportados.
+- Aislamiento: base y bucket por cliente; Cloud SQL y Cloud Storage cifran en reposo; TLS en tránsito.
+- Logs: un filtro de `logging` que no deja pasar NIT, nombres ni montos; los mensajes usan ids internos.
+- Bitácora `hallazgo_eventos` de quién vio o cambió cada hallazgo (además de `accesos`).
+- Borrado verificable: `python -m ontara.recupera borrar --confirmar <NIT de la empresa>` borra las tablas de
+  Recupera, los objetos del bucket y deja una constancia (conteos antes y después, hashes de los archivos borrados,
+  fecha y usuario). Si se termina todo el contrato de Ontara, se borra la base completa con el proceso documentado en
+  `docs/recupera/BORRADO.md`.
+
+---
+
+## 8. Dependencias nuevas
+
+| Paquete | Para qué |
+| --- | --- |
+| `defusedxml` | Parsear XML de la DIAN sin riesgo de XXE ni "billion laughs" |
+| `pypdf` | Texto de contratos en PDF |
+| `python-docx` | Leer contratos DOCX y escribir las cartas de reclamo |
+| `jsonschema` | Validar las salidas de Claude contra su esquema |
+| `google-cloud-storage` | Guardar los originales en Cloud Storage (en local se usa una carpeta) |
+| `pypdfium2` (opcional) | Convertir a imagen una página de PDF escaneado para la visión de Claude |
+
+No se agregan BigQuery, Alembic ni un ORM.
+
+---
+
+## 9. Riesgos
+
+| # | Riesgo | Mitigación |
+| --- | --- | --- |
+| R1 | La demo no está en el repositorio ni en los archivos del proyecto, así que hoy no se puede verificar el criterio de 28/28 | Pedirla (P2) antes del paso 4 |
+| R2 | Falsos positivos en casi duplicadas (en la demo, 218 sin excluir recurrentes) | Exclusión por ítem recurrente con contrato, decisión de Opus y prueba específica de fletes |
+| R3 | La extracción de términos se equivoca y genera hallazgos falsos | Cada término guarda cláusula y confianza; los de baja confianza van a "dudas" y no generan hallazgos hasta revisarlos |
+| R4 | Enviar texto de contratos a la API con datos personales (Ley 1581) | Seudonimizar antes de enviar, cuenta comercial sin entrenamiento, revisión con abogado ya pendiente en el README |
+| R5 | Costos de Claude por encima de lo previsto | Conteo previo, tope por auditoría, caché y Batch |
+| R6 | Muchas tablas nuevas sin Alembic | Son tablas nuevas, `create_all` las crea; si se piden cambios de columnas obligatorias más adelante, migrar a Alembic |
+| R7 | Conflictos con los PR #8 y #9 abiertos (tocan la app, `config.py`, `asistente.py`, `acceso.py`) | Fusionarlos antes del paso 2 o rebasar Recupera sobre ellos |
+| R8 | XML reales con variaciones (prefijos de espacio de nombres, extensiones DIAN, contenedores con varios adjuntos) | Pruebas con XML reales anonimizados (P3) |
+| R9 | Precios de tokens y modelos cambian | Van en configuración; verificar contra la página de precios de Anthropic antes del primer cliente |
+
+---
+
+## 10. Preguntas
+
+**P1. PR abiertos.** ¿Fusiono primero el #8 (demo web) y el #9 (seguridad y seudonimización) y construyo Recupera
+sobre esa base? Recomiendo que sí, sobre todo el #9, porque Recupera usa el seudonimizador.
+
+**P2. Falta la demo.** No encontré `demo_ontara_recupera.zip` ni en el repositorio, ni en los archivos del proyecto, ni
+en la carpeta "Asistente Logistico" de tu computador. Necesito el zip con `generar_datos.py`, `detector.py`,
+`datos/_fugas_sembradas.json` y `terminos_extraidos_por_claude.json`. ¿Me lo subes al hilo o me dices en qué carpeta
+está? Mientras tanto puedo avanzar en ontología y conectores, pero no en el criterio de 28/28.
+
+**P3. XML DIAN real.** Para la prueba del parser necesito al menos un XML real dentro de `AttachedDocument` (ideal: una
+factura, una nota crédito y uno con varias líneas e IVA). Puede venir con NIT y nombres cambiados.
+
+**P4. ¿Recupera en la bandeja de decisiones o aparte?** Propongo páginas propias ("Recupera: hallazgos") con su
+ciclo de vida, y no mezclar los hallazgos en la bandeja actual. ¿De acuerdo?
+
+**P5. Terceros.** Hoy `clientes` solo tiene clientes de venta. Propongo una tabla `terceros` nueva para clientes y
+proveedores, sin tocar `clientes`. La alternativa es agregar a `clientes` una columna de tipo de tercero. ¿Cuál
+prefieres?
+
+**P6. Seudonimización hacia Claude.** ¿Aplico el seudonimizador al texto de contratos y a las descripciones de
+línea antes de enviarlos (recomendado), o el contrato comercial con Anthropic y la revisión del abogado permiten
+enviar el texto tal cual? Los precios y cantidades salen en ambos casos.
+
+**P7. Roles.** ¿Quién valida hallazgos? Propongo un rol nuevo `analista` (C&M LABS) que valida, y que el `gerente` del
+cliente pueda ver todo pero no validar. ¿Los usuarios de la empresa cliente ven el informe de recuperación dentro de la
+app o solo se les entrega el archivo?
+
+**P8. Tarifas.**
+  a. "20 % sobre el excedente de COP 300 millones": ¿quiere decir que lo recuperado por encima de 300 millones paga 20 %
+     en vez de 25 %? ¿El umbral cuenta solo el recuperable o también cartera e impuestos?
+  b. ¿El umbral es por contrato con el cliente o por año?
+  c. Ninguna de las 8 reglas detecta recuperaciones de impuestos. ¿La tarifa de 15 % es para hallazgos que el
+     contador aliado registra a mano? Si es así, agrego "registrar hallazgo manual".
+  d. Descuento aplicado en un pago posterior: ¿el analista lo registra a mano o debo detectarlo cruzando pagos?
+
+**P9. Formato de los reportes.** ¿Excel para tablas y DOCX para cartas te sirve, o los quieres en PDF?
+
+**P10. Remisiones.** ¿El cliente piloto exporta un reporte de remisiones, o la regla 7 debería poder usar el reporte
+de pedidos de Despacho (fecha de despacho sin factura)?
+
+**P11. Cloud Storage.** ¿Ya existe un proyecto de GCP con un bucket por cliente, o lo defino en el despliegue
+(`ONTARA_BUCKET`) y lo dejo documentado?
+
+**P12. Fase de prevención mensual.** El reporte mensual requiere alertas "antes de pagar". ¿El cliente nos enviará el
+lote de pagos programados antes de girarlos (por ejemplo, el archivo de dispersión al banco), o la prevención se
+hace con las facturas recibidas que aún no se han pagado?
+
+---
+
+## 11. Orden de trabajo propuesto (después de tu aprobación)
+
+1. ~~Plan y preguntas~~ (este documento).
+2. Ontología: `ontara/recupera/tablas.py`, entidades, estados y bitácora, con pruebas.
+3. Conectores: XML DIAN (incluido `AttachedDocument`), pagos, remisiones, recaudos, contratos; procedencia y Cloud
+   Storage.
+4. Las 8 reglas con pruebas, sin Claude, usando `terminos_extraidos_por_claude.json` de la demo.
+5. Claude: etapas, esquemas, caché, Batch, conteo de tokens, `uso_claude`, tope de costo.
+6. Validación del analista en la app y estados del hallazgo.
+7. Reportes y honorarios.
+8. Punta a punta con la demo (`python -m ontara.recupera auditar --demo fixtures/recupera_demo`, que imprime hallazgos,
+   tokens y costo) y documentación en `docs/recupera/`.
+
+Al terminar cada paso corro las pruebas, resumo qué cambió y qué falta, y espero tu visto bueno.
