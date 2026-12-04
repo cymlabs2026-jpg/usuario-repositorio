@@ -63,6 +63,9 @@ class DocumentoFE:
     factura_referencia: str | None
     en_contenedor: bool             # venía dentro de un AttachedDocument
     lineas: list[LineaFE] = field(default_factory=list)
+    # Detalle de impuestos del encabezado, uno por cac:TaxSubtotal: esquema DIAN (01 = IVA), base, tarifa y valor.
+    impuestos_detalle: list[dict] = field(default_factory=list)
+    iva_lineas: float | None = None  # suma del IVA liquidado en las líneas, si las líneas lo traen
 
 
 def _local(tag: str) -> str:
@@ -125,15 +128,24 @@ def _documento(raiz: Element, en_contenedor: bool, patron_remision: str) -> Docu
     # Impuestos: solo los TaxTotal del encabezado (IVA, INC...). Las retenciones van en WithholdingTaxTotal.
     impuestos = [float(n.text) for t in raiz.findall("{*}TaxTotal")
                  for n in t.findall("{*}TaxAmount") if n.text and n.text.strip()]
+    detalle = []
+    for t in raiz.findall("{*}TaxTotal"):
+        for st in t.findall("{*}TaxSubtotal"):
+            detalle.append({"esquema": _texto(st, "TaxCategory", "TaxScheme", "ID"),
+                            "nombre": _texto(st, "TaxCategory", "TaxScheme", "Name"),
+                            "base": _numero(st, "TaxableAmount"), "tarifa": _numero(st, "TaxCategory", "Percent"),
+                            "valor": _numero(st, "TaxAmount")})
     notas = [n.text.strip() for n in raiz.findall("{*}Note") if n.text and n.text.strip()]
     nota = "\n".join(notas) or None
     m = re.search(patron_remision, nota or "", re.IGNORECASE)
     tag_linea, tag_cant = LINEAS[tipo]
-    lineas = []
+    lineas, iva_lineas = [], []
     for i, ln in enumerate(raiz.findall("{*}" + tag_linea), start=1):
         cant_nodo = ln.find("{*}" + tag_cant)
         cantidad = float(cant_nodo.text) if cant_nodo is not None and cant_nodo.text else 0.0
         valor = _numero(ln, "LineExtensionAmount") or 0.0
+        iva_lineas += [_numero(st, "TaxAmount") or 0.0 for t in ln.findall("{*}TaxTotal")
+                       for st in t.findall("{*}TaxSubtotal") if _texto(st, "TaxCategory", "TaxScheme", "ID") == "01"]
         precio = _numero(ln, "Price", "PriceAmount")
         if precio is None:
             precio = valor / cantidad if cantidad else 0.0
@@ -152,7 +164,8 @@ def _documento(raiz: Element, en_contenedor: bool, patron_remision: str) -> Docu
         remision=m.group(0).upper().replace(" ", "-") if m else None,
         factura_referencia=(_texto(raiz, "BillingReference", "InvoiceDocumentReference", "ID")
                             or _texto(raiz, "DiscrepancyResponse", "ReferenceID")),
-        en_contenedor=en_contenedor, lineas=lineas)
+        en_contenedor=en_contenedor, lineas=lineas, impuestos_detalle=detalle,
+        iva_lineas=round(sum(iva_lineas), 2) if iva_lineas else None)
 
 
 def _parsear(contenido: bytes | str) -> Element:

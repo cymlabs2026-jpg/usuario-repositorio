@@ -1,15 +1,14 @@
 """Regla 7. Despacho sin facturar (ventas).
 
 Remisión de un cliente con contrato que exige facturar cada remisión, sin una factura emitida que la cite, después
-del plazo del contrato (días hábiles). Monto = cantidad × precio pactado. Las remisiones de clientes sin contrato no
-se pueden valorar y no generan hallazgos.
+del plazo del contrato en días hábiles (sin sábados, domingos ni festivos de Colombia). Monto = cantidad × precio
+pactado. Las remisiones de clientes sin contrato no se pueden valorar y no generan hallazgos.
 """
 from __future__ import annotations
 
-import numpy as np
-
 from .base import HallazgoPropuesto, ev_calculo, ev_clausula, ev_tabla, pesos
 from ..contexto import normalizar_texto
+from ..festivos import sumar_dias_habiles
 
 
 def _item(c, producto):
@@ -34,7 +33,7 @@ def detectar(ctx) -> list[HallazgoPropuesto]:
             if not t or not t["valor"].get("facturar_cada_remision", True) or not c.vigente(r["fecha"]):
                 continue
             plazo = int(t["valor"].get("plazo_dias_habiles", p["despacho_plazo_dias_habiles"]))
-            limite = np.busday_offset(np.datetime64(r["fecha"]), plazo, roll="forward").astype(object)
+            limite = sumar_dias_habiles(r["fecha"], plazo)
             it = _item(c, r.get("producto"))
             if ctx.corte <= limite or it is None:
                 continue

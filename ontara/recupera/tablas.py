@@ -126,6 +126,8 @@ facturas_fe = Table(
     Column("moneda", String(3), nullable=False, default="COP"),
     Column("subtotal", Float),
     Column("impuestos", Float),
+    # {"encabezado": [{esquema, nombre, base, tarifa, valor}], "iva_lineas": x}: lo usa la regla 9 (IVA mal liquidado)
+    Column("impuestos_detalle", JSON),
     Column("total", Float, nullable=False),
     Column("nota", Text),
     Column("remision", String(60), index=True),        # extraída de la nota con una expresión configurable

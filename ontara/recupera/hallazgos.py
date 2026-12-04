@@ -28,7 +28,7 @@ ESTADOS = ("detectado", "validado", "presentado", "reclamado", "aceptado", "cobr
            "descartado")
 ABIERTOS = ("detectado", "validado", "presentado", "reclamado", "aceptado")
 
-# Los 8 tipos del detector y su lado y categoría. "manual" es el hallazgo que registra el analista o el contador
+# Los 9 tipos del detector y su lado y categoría. "manual" es el hallazgo que registra el analista o el contador
 # aliado (por ejemplo, una recuperación de impuestos).
 TIPOS = {
     "precio_compra": ("Precio distinto al pactado", "compras", "recuperable"),
@@ -39,6 +39,7 @@ TIPOS = {
     "venta_bajo_contrato": ("Venta por debajo del contrato", "ventas", "recuperable"),
     "despacho_sin_facturar": ("Despacho sin facturar", "ventas", "recuperable"),
     "cartera_riesgo": ("Cartera vencida sin gestión", "tesoreria", "en_riesgo"),
+    "iva_mal_liquidado": ("IVA mal liquidado", "impuestos", "impuestos"),
     "impuestos": ("Recuperación de impuestos", "impuestos", "impuestos"),
     "manual": ("Otro hallazgo registrado a mano", "compras", "recuperable"),
 }

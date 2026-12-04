@@ -73,7 +73,8 @@ def cargar_xml(motor: Engine, documentos: list[tuple[str, bytes]], usuario: str 
                 numero_normalizado=normalizar_numero(doc.numero), nit_emisor=doc.nit_emisor,
                 nit_receptor=doc.nit_receptor, fecha_emision=doc.fecha_emision,
                 fecha_vencimiento=doc.fecha_vencimiento, moneda=doc.moneda, subtotal=doc.subtotal,
-                impuestos=doc.impuestos, total=doc.total, nota=doc.nota, remision=doc.remision,
+                impuestos=doc.impuestos, total=doc.total,
+                impuestos_detalle={"encabezado": doc.impuestos_detalle, "iva_lineas": doc.iva_lineas}, nota=doc.nota, remision=doc.remision,
                 factura_referencia=doc.factura_referencia, archivo_id=archivo_id,
                 ubicacion="AttachedDocument/cac:Attachment" if doc.en_contenedor else None,
             )).inserted_primary_key[0]

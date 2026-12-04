@@ -1,7 +1,7 @@
-"""Las 8 reglas del detector de Recupera. Cada una: `detectar(contexto) -> list[HallazgoPropuesto]`, sin base de
+"""Las 9 reglas del detector de Recupera. Cada una: `detectar(contexto) -> list[HallazgoPropuesto]`, sin base de
 datos ni Claude, para poder probarlas solas."""
-from . import (cartera_riesgo, casi_duplicada, descuento_volumen, despacho_sin_facturar, pago_duplicado, precio_compra,
-               pronto_pago, venta_bajo_contrato)
+from . import (cartera_riesgo, casi_duplicada, descuento_volumen, despacho_sin_facturar, iva_mal_liquidado,
+               pago_duplicado, precio_compra, pronto_pago, venta_bajo_contrato)
 from .base import HallazgoPropuesto
 
 REGLAS = {
@@ -13,6 +13,7 @@ REGLAS = {
     "venta_bajo_contrato": venta_bajo_contrato.detectar,
     "despacho_sin_facturar": despacho_sin_facturar.detectar,
     "cartera_riesgo": cartera_riesgo.detectar,
+    "iva_mal_liquidado": iva_mal_liquidado.detectar,
 }
 
 __all__ = ["REGLAS", "HallazgoPropuesto"]

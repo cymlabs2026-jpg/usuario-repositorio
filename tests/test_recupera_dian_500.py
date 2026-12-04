@@ -49,3 +49,26 @@ def test_carga_de_las_500(motor):
     r = conectores.cargar_xml(motor, docs)
     assert (r["nuevos"], r["duplicados"], r["errores"]) == (500, 0, [])
     assert conectores.cargar_xml(motor, docs[:10])["duplicados"] == 10
+
+
+def test_iva_mal_liquidado_encuentra_los_5_sembrados(motor):
+    """La regla 9 encuentra los 5 IVA mal liquidados y ninguno más; el monto es el IVA cobrado de más."""
+    import json
+    from datetime import date
+
+    from ontara.recupera import auditoria
+    from ontara.recupera.ontologia import crear_auditoria
+    from ontara.recupera.reglas import iva_mal_liquidado
+    from ontara import reglas as reglas_ontara
+    from ontara.recupera import contexto
+
+    fijar_empresa(motor, "901555123", "Agroindustrial La Ceiba S.A.S.")
+    conectores.cargar_xml(motor, [(p.name, p.read_bytes()) for p in sorted((D / "xml").glob("*.xml"))])
+    fechas = sorted(r["fecha"] for r in INDICE.values())
+    aid = crear_auditoria(motor, date.fromisoformat(fechas[0]), date.fromisoformat(fechas[-1]),
+                          date.fromisoformat(fechas[-1]), "historico", 10, "prueba")
+    ctx = contexto.cargar(motor, aid, reglas_ontara.parametros_base(auditoria.PAQUETE))
+    hallados = {h.referencia: h.monto for h in iva_mal_liquidado.detectar(ctx)}
+    sembradas = json.load(open(D / "anomalias_sembradas.json", encoding="utf-8"))
+    iva = [s for s in sembradas if s["tipo"] == "IVA mal liquidado"]
+    assert hallados == {s["numero"]: s["monto_cop"] for s in iva}

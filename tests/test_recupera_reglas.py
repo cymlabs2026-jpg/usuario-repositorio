@@ -14,7 +14,7 @@ from ontara import reglas as reglas_ontara
 from ontara.recupera import auditoria, demo, hallazgos, ontologia
 from ontara.recupera.contexto import Contexto, Contrato
 from ontara.recupera.reglas import (cartera_riesgo, casi_duplicada, descuento_volumen, despacho_sin_facturar,
-                                    pago_duplicado, precio_compra, pronto_pago, venta_bajo_contrato)
+                                    iva_mal_liquidado, pago_duplicado, precio_compra, pronto_pago, venta_bajo_contrato)
 
 EMP, PROV, CLI = "901555123", "900111222", "860222333"
 P = reglas_ontara.parametros_base("recupera")
@@ -36,14 +36,15 @@ class Armador:
         return its
 
     def factura(self, numero, fecha, direccion="recibida", nit=PROV, lineas=(), total=None, tipo="factura",
-                remision=None, cufe=None, vence=None, ref=None):
+                remision=None, cufe=None, vence=None, ref=None, iva=None):
         fid = len(self.fac) + 1
         sub = sum(c * p for _, c, p, _ in lineas)
         self.fac.append(dict(id=fid, numero=numero, num_norm=numero.replace("-", "").upper(), tipo=tipo,
                              direccion=direccion, nit_emisor=nit if direccion == "recibida" else EMP,
                              nit_receptor=EMP if direccion == "recibida" else nit, fecha_emision=fecha,
                              fecha_vencimiento=vence, subtotal=sub, total=total if total is not None else sub,
-                             remision=remision, cufe=cufe, factura_referencia=ref, archivo_id=None))
+                             remision=remision, cufe=cufe, factura_referencia=ref, archivo_id=None,
+                             impuestos_detalle=iva))
         for i, (desc, cant, precio, item) in enumerate(lineas, start=1):
             self.lin.append(dict(id=len(self.lin) + 1, factura_id=fid, linea=i, descripcion=desc, cantidad=cant,
                                  unidad="UND", precio_unitario=precio, valor=cant * precio,
@@ -299,3 +300,26 @@ def test_demo_casi_duplicados_pasan_por_el_decisor(demo_auditada, motor):
     otra = ontologia.crear_auditoria(motor, *demo.PERIODO, demo.CORTE)
     r2 = auditoria.ejecutar(motor, otra, decidir=decidir)
     assert sorted(vistos) == ["MAN1031", "MAN1032"] and r2["hallazgos"] == 26
+
+
+# --- 9. IVA mal liquidado -----------------------------------------------------------------------------
+def _iva(base, tarifa, valor):
+    return {"encabezado": [{"esquema": "01", "nombre": "IVA", "base": base, "tarifa": tarifa, "valor": valor}],
+            "iva_lineas": round(base * tarifa / 100, 2)}
+
+
+def test_iva_cobrado_de_mas_y_bien_liquidado():
+    a = Armador()
+    a.factura("PAP-1", D(2026, 3, 1), lineas=[("Papelería", 8, 80_932, None)], iva=_iva(647_456, 19, 135_318.30))
+    a.factura("PAP-2", D(2026, 3, 2), lineas=[("Papelería", 8, 80_932, None)], iva=_iva(647_456, 19, 123_016.64))
+    a.factura("PAP-3", D(2026, 3, 3), lineas=[("Papelería", 8, 80_932, None)], iva=_iva(647_456, 19, 120_000))  # de menos
+    a.factura("V-1", D(2026, 3, 4), direccion="emitida", iva=_iva(100_000, 19, 25_000))                       # venta
+    (h,) = iva_mal_liquidado.detectar(a.contexto())
+    assert (h.tipo, h.referencia, h.monto, h.nit) == ("iva_mal_liquidado", "PAP-1", 12_302, PROV)
+    assert h.evidencia[-1]["calculo"]["valores"]["iva_correcto"] == 123_016.64
+
+
+def test_iva_sin_detalle_no_se_evalua():
+    a = Armador()
+    a.factura("F-1", D(2026, 3, 1), lineas=[("Algo", 1, 100, None)])
+    assert iva_mal_liquidado.detectar(a.contexto()) == []
