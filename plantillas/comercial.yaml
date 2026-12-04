@@ -79,6 +79,24 @@ objetos:
       valor:            {tipo: dinero, requerido: true,  sinonimos: [valor, total, valor_total, valor_pedido, subtotal, valor_neto]}
       ciudad:           {tipo: texto,  requerido: false, sinonimos: [ciudad, municipio, ruta, zona, destino]}
       vendedor:         {tipo: texto,  requerido: false, sinonimos: [vendedor, asesor, comercial, ejecutivo]}
+  PagoProveedor:
+    descripcion: Pago hecho a un proveedor (egreso), con la factura que paga. Alimenta Ontara Recupera
+    campos:
+      factura:    {tipo: texto,  requerido: true,  sinonimos: [factura, numero_factura, no_factura, factura_proveedor, documento_cruce, doc_cruce, factura_cruce, num_factura]}
+      nit:        {tipo: nit,    requerido: true,  sinonimos: [nit, nit_proveedor, identificacion, id_proveedor, nit_tercero, cedula_nit]}
+      proveedor:  {tipo: texto,  requerido: false, sinonimos: [proveedor, razon_social, nombre_proveedor, nombre_del_tercero, tercero, beneficiario]}
+      fecha_pago: {tipo: fecha,  requerido: true,  sinonimos: [fecha_pago, fecha_egreso, fecha_comprobante, fecha_transferencia, fecha_giro, fecha]}
+      valor:      {tipo: dinero, requerido: true,  sinonimos: [valor_pagado, valor_pago, valor_girado, valor, total, importe]}
+      referencia: {tipo: texto,  requerido: false, sinonimos: [referencia, comprobante_egreso, egreso, comprobante, numero_egreso, documento]}
+  Remision:
+    descripcion: Despacho a un cliente soportado con remisión. Alimenta Ontara Recupera (despachos sin facturar)
+    campos:
+      remision: {tipo: texto,  requerido: true,  sinonimos: [remision, numero_remision, no_remision, remision_no, guia]}
+      fecha:    {tipo: fecha,  requerido: true,  sinonimos: [fecha, fecha_remision, fecha_despacho, fecha_entrega, fecha_documento]}
+      nit:      {tipo: nit,    requerido: true,  sinonimos: [nit, nit_cliente, identificacion, id_cliente, nit_tercero, cedula_nit]}
+      cliente:  {tipo: texto,  requerido: false, sinonimos: [cliente, razon_social, nombre_cliente, nombre_del_tercero, tercero]}
+      producto: {tipo: texto,  requerido: false, sinonimos: [producto, referencia, descripcion, item, articulo, sku]}
+      cantidad: {tipo: numero, requerido: true,  sinonimos: [cantidad, kg, kilos, kilogramos, unidades, cant, toneladas]}
   Cliente:
     descripcion: Se deriva de las facturas y las ventas, agrupando por NIT
     relaciones:

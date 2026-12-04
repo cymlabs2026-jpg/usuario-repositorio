@@ -341,8 +341,17 @@ plan sin comentarlas, sigo con la recomendación de cada una.
 
 1. ~~Plan y preguntas~~ (este documento).
 2. ~~Ontología~~ (hecho 4 dic 2026): `ontara/recupera/tablas.py` (17 tablas), `ontologia.py` (empresa, terceros, auditorías), `hallazgos.py` (estados, permisos por rol, bitácora), 17 pruebas en `tests/test_recupera_ontologia.py`. El rol `analista` en el login entra en el paso 6, con la interfaz.
-3. Conectores: XML DIAN (incluido `AttachedDocument`), pagos, remisiones, recaudos, contratos; procedencia y Cloud
-   Storage.
+3. ~~Conectores~~ (hecho 4 dic 2026): `fe_dian.py` (Invoice, CreditNote, DebitNote y AttachedDocument, con
+   `defusedxml`), `archivos.py` (Cloud Storage o carpeta local, por SHA-256), `documentos.py` (TXT, DOCX, PDF y
+   páginas escaneadas marcadas para visión), `conectores.py` (XML, pagos, remisiones, recaudos, términos de
+   contratos) y `demo.py`; 16 pruebas en `tests/test_recupera_conectores.py`. Cambios frente al plan:
+   - **Deduplicación por CUFE + número**, no solo por CUFE. En la demo, MAN1031 y MAN1032 son copias de MAN-1003 y
+     MAN-1027 con el mismo CUFE; deduplicar solo por CUFE las habría descartado y se perdían 2 de las 28 fugas. Un
+     CUFE repetido con otro número se guarda y se marca `cufe_repetido` (es en sí una señal de fuga).
+   - Pagos y remisiones **todavía no** aparecen en "Cargar datos" de la app (`paquetes.REPORTES`): la carga de la
+     app solo conoce los reportes de paquetes; entran en el paso 6 con las páginas de Recupera.
+   - El `AttachedDocument` de las pruebas está armado a mano (`tests/datos_recupera/`) y queda provisional hasta
+     recibir uno real.
 4. Las 8 reglas con pruebas, sin Claude, usando `terminos_extraidos_por_claude.json` de la demo.
 5. Claude: etapas, esquemas, caché, Batch, conteo de tokens, `uso_claude`, tope de costo.
 6. Validación del analista en la app y estados del hallazgo.

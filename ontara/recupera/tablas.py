@@ -111,7 +111,10 @@ terminos_contractuales = Table(
 facturas_fe = Table(
     "facturas_fe", metadata,
     Column("id", Integer, primary_key=True),
-    Column("cufe", String(120), unique=True),          # deduplicación; vacío si el documento no trae CUFE
+    # Deduplicación: mismo CUFE y mismo número = el mismo documento cargado dos veces. Un CUFE repetido con otro
+    # número no es un duplicado de carga sino una anomalía (documento copiado): se guarda y se marca.
+    Column("cufe", String(120), index=True),           # vacío si el documento no trae CUFE
+    Column("cufe_repetido", Boolean, nullable=False, default=False, server_default="0"),
     Column("tipo", String(15), nullable=False, default="factura"),  # factura | nota_credito | nota_debito
     Column("direccion", String(10), nullable=False),   # emitida | recibida
     Column("numero", String(60), nullable=False),
@@ -130,6 +133,7 @@ facturas_fe = Table(
     Column("archivo_id", Integer, ForeignKey("archivos.id")),
     Column("ubicacion", String(120)),
     Column("cargada_en", DateTime, default=ahora),
+    UniqueConstraint("cufe", "numero", name="fe_cufe_numero"),
     CheckConstraint("direccion in ('emitida', 'recibida')", name="fe_direccion"),
     CheckConstraint("tipo in ('factura', 'nota_credito', 'nota_debito')", name="fe_tipo"),
 )
