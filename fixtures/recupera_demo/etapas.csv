@@ -1,0 +1,6 @@
+orden,etapa,modelo,llamadas,tokens_entrada,tokens_salida,costo_usd,costo_cop
+1,Leer contratos,Sonnet 5.5,3,1974,893,0.0129,45
+2,Clasificar lineas,Haiku 5.5,12,10350,8603,0.0053,19
+3,Validar casos dudosos,Opus 5.5,2,568,148,0.0052,18
+4,Explicar hallazgos,Sonnet 5.5,28,14006,7812,0.1061,371
+5,Resumen ejecutivo,Opus 5.5,1,2416,1143,0.0325,114

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>ENE-1033</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">5b0fb99dc25066808dfb86d92a740a3dfd07c0cf257e524aae4f3db44bf642f6c3ee9055d5783e78d01c72a0162e6331</cbc:UUID>
+  <cbc:IssueDate>2026-01-28</cbc:IssueDate>
+  <cbc:DueDate>2026-02-27</cbc:DueDate>
+  <cbc:Note></cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Energia y Gas de Occidente S.A. E.S.P.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901777888</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">1380350</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">7265000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">8645350</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="UND">1</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">7265000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Servicio/insumo servicio periodo 01</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">7265000</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>

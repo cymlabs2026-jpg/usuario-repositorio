@@ -34,6 +34,7 @@ consulta resultados ya calculados, los explica y redacta mensajes.
 | 3. Aplicación | `ontara/acceso.py` | Login con Google o Microsoft (o clave PBKDF2), roles y bitácora de accesos |
 | 3. Aplicación | `ontara/asistente.py` | Claude con 4 herramientas de solo lectura; nombres y NIT anonimizados antes de salir (Ley 1581) |
 | 3. Aplicación | `ontara/aprendizaje.py` | Etapa 0 del aprendizaje: dataset de entrenamiento (variables, acciones y resultados a 30/60/90 días), fecha real de pago desde los recaudos, preparación y descartes por motivo |
+| 2. Recupera (en construcción) | `ontara/recupera/` | Detección y recuperación de fugas: ontología (contratos, facturas electrónicas, pagos, remisiones, hallazgos con su evidencia, auditorías y uso de Claude) y ciclo de vida del hallazgo con bitácora. Plan en `docs/recupera/PLAN.md` |
 | 3. Aplicación | `app/streamlit_app.py` | Bandeja de decisiones, carga de datos, impacto, asistente, reglas y aprendizaje |
 
 ## Probarlo en local

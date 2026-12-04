@@ -1,0 +1,142 @@
+[
+ {
+  "tipo": "Precio distinto al pactado",
+  "factura": "TRA-1007",
+  "monto": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "factura": "TRA-1029",
+  "monto": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "factura": "TRA-1063",
+  "monto": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "factura": "TRA-1071",
+  "monto": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "factura": "TRA-1164",
+  "monto": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "factura": "TRA-1190",
+  "monto": 119000
+ },
+ {
+  "tipo": "Pago duplicado",
+  "factura": "EMP-1016",
+  "monto": 1710030
+ },
+ {
+  "tipo": "Pago duplicado",
+  "factura": "SEG-1015",
+  "monto": 5589430
+ },
+ {
+  "tipo": "Pago duplicado",
+  "factura": "MAN-1026",
+  "monto": 6178480
+ },
+ {
+  "tipo": "Casi duplicado",
+  "factura": "MAN1031",
+  "monto": 9049950
+ },
+ {
+  "tipo": "Casi duplicado",
+  "factura": "MAN1032",
+  "monto": 8526350
+ },
+ {
+  "tipo": "Descuento no aplicado",
+  "factura": "Fletes marzo 2026 (44 viajes)",
+  "monto": 4843300
+ },
+ {
+  "tipo": "Descuento no aplicado",
+  "factura": "AGR-1006",
+  "monto": 157080
+ },
+ {
+  "tipo": "Descuento no aplicado",
+  "factura": "AGR-1016",
+  "monto": 431970
+ },
+ {
+  "tipo": "Descuento no aplicado",
+  "factura": "AGR-1021",
+  "monto": 259182
+ },
+ {
+  "tipo": "Venta por debajo del contrato",
+  "factura": "LCE-5006",
+  "monto": 900000
+ },
+ {
+  "tipo": "Venta por debajo del contrato",
+  "factura": "LCE-5007",
+  "monto": 450000
+ },
+ {
+  "tipo": "Venta por debajo del contrato",
+  "factura": "LCE-5009",
+  "monto": 1350000
+ },
+ {
+  "tipo": "Venta por debajo del contrato",
+  "factura": "LCE-5024",
+  "monto": 1200000
+ },
+ {
+  "tipo": "Venta por debajo del contrato",
+  "factura": "LCE-5028",
+  "monto": 450000
+ },
+ {
+  "tipo": "Venta por debajo del contrato",
+  "factura": "LCE-5036",
+  "monto": 450000
+ },
+ {
+  "tipo": "Despacho sin facturar",
+  "factura": "REM-2100",
+  "monto": 12600000
+ },
+ {
+  "tipo": "Despacho sin facturar",
+  "factura": "REM-2101",
+  "monto": 21000000
+ },
+ {
+  "tipo": "Despacho sin facturar",
+  "factura": "REM-2102",
+  "monto": 21000000
+ },
+ {
+  "tipo": "Cartera vencida sin gestion",
+  "factura": "LCE-5009",
+  "monto": 36450000
+ },
+ {
+  "tipo": "Cartera vencida sin gestion",
+  "factura": "LCE-5039",
+  "monto": 8900000
+ },
+ {
+  "tipo": "Cartera vencida sin gestion",
+  "factura": "LCE-5042",
+  "monto": 35600000
+ },
+ {
+  "tipo": "Cartera vencida sin gestion",
+  "factura": "LCE-5043",
+  "monto": 23000000
+ }
+]

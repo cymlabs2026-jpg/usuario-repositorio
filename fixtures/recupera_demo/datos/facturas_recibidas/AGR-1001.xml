@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electronica de Venta</cbc:ProfileID>
+  <cbc:ID>AGR-1001</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">22948f503fad727c07907cc1e36ad2b4832181c3ac2ad0953de85f490c79a2bde6ed7228820058723dcfac55457d0bdb</cbc:UUID>
+  <cbc:IssueDate>2026-01-07</cbc:IssueDate>
+  <cbc:DueDate>2026-02-06</cbc:DueDate>
+  <cbc:Note></cbc:Note>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroinsumos del Pacifico S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">900333444</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Agroindustrial La Ceiba S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeName="31">901555123</cbc:CompanyID></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="COP">2288550</cbc:TaxAmount></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">12045000</cbc:LineExtensionAmount>
+    <cbc:PayableAmount currencyID="COP">14333550</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+    <cac:InvoiceLine>
+      <cbc:ID>1</cbc:ID>
+      <cbc:InvoicedQuantity unitCode="BLT">73</cbc:InvoicedQuantity>
+      <cbc:LineExtensionAmount currencyID="COP">12045000</cbc:LineExtensionAmount>
+      <cac:Item><cbc:Description>Urea granulada 46% bulto 50 kg</cbc:Description></cac:Item>
+      <cac:Price><cbc:PriceAmount currencyID="COP">165000</cbc:PriceAmount></cac:Price>
+    </cac:InvoiceLine>
+</Invoice>

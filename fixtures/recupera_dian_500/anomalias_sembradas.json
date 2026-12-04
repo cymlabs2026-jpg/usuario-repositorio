@@ -1,0 +1,178 @@
+[
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1586",
+  "archivo": "ad9001112222600001586.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1558",
+  "archivo": "ad9001112222600001558.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1495",
+  "archivo": "ad9001112222600001495.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1539",
+  "archivo": "ad9001112222600001539.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1562",
+  "archivo": "ad9001112222600001562.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1607",
+  "archivo": "ad9001112222600001607.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1557",
+  "archivo": "ad9001112222600001557.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "TDV1522",
+  "archivo": "ad9001112222600001522.xml",
+  "proveedor": "TRANSPORTES DEL VALLE S.A.S.",
+  "detalle": "Flete facturado a 1.950.000 vs 1.850.000 del contrato CT-2026-014",
+  "monto_cop": 119000
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "AGP2331",
+  "archivo": "ad9003334442600002331.xml",
+  "proveedor": "AGROINSUMOS DEL PACIFICO S.A.S.",
+  "detalle": "Urea a 172.000 por bulto vs 165.000 del acuerdo AS-2026-03 (64 bultos)",
+  "monto_cop": 533120
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "AGP2317",
+  "archivo": "ad9003334442600002317.xml",
+  "proveedor": "AGROINSUMOS DEL PACIFICO S.A.S.",
+  "detalle": "Urea a 172.000 por bulto vs 165.000 del acuerdo AS-2026-03 (65 bultos)",
+  "monto_cop": 541450
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "AGP2345",
+  "archivo": "ad9003334442600002345.xml",
+  "proveedor": "AGROINSUMOS DEL PACIFICO S.A.S.",
+  "detalle": "Urea a 172.000 por bulto vs 165.000 del acuerdo AS-2026-03 (87 bultos)",
+  "monto_cop": 724710
+ },
+ {
+  "tipo": "Precio distinto al pactado",
+  "numero": "AGP2309",
+  "archivo": "ad9003334442600002309.xml",
+  "proveedor": "AGROINSUMOS DEL PACIFICO S.A.S.",
+  "detalle": "Urea a 172.000 por bulto vs 165.000 del acuerdo AS-2026-03 (116 bultos)",
+  "monto_cop": 966280
+ },
+ {
+  "tipo": "IVA mal liquidado",
+  "numero": "PES1442",
+  "archivo": "ad9001213142600001442.xml",
+  "proveedor": "PAPELERIA EL ESCRITORIO S.A.S.",
+  "detalle": "El IVA facturado no corresponde al 19 % de la base gravable",
+  "monto_cop": 12302
+ },
+ {
+  "tipo": "IVA mal liquidado",
+  "numero": "RAS3471",
+  "archivo": "ad8001819202600003471.xml",
+  "proveedor": "REPUESTOS AGRICOLAS DEL SUR S.A.S.",
+  "detalle": "El IVA facturado no corresponde al 19 % de la base gravable",
+  "monto_cop": 31491
+ },
+ {
+  "tipo": "IVA mal liquidado",
+  "numero": "RAS3483",
+  "archivo": "ad8001819202600003483.xml",
+  "proveedor": "REPUESTOS AGRICOLAS DEL SUR S.A.S.",
+  "detalle": "El IVA facturado no corresponde al 19 % de la base gravable",
+  "monto_cop": 37526
+ },
+ {
+  "tipo": "IVA mal liquidado",
+  "numero": "RAS3507",
+  "archivo": "ad8001819202600003507.xml",
+  "proveedor": "REPUESTOS AGRICOLAS DEL SUR S.A.S.",
+  "detalle": "El IVA facturado no corresponde al 19 % de la base gravable",
+  "monto_cop": 24285
+ },
+ {
+  "tipo": "IVA mal liquidado",
+  "numero": "PES1454",
+  "archivo": "ad9001213142600001454.xml",
+  "proveedor": "PAPELERIA EL ESCRITORIO S.A.S.",
+  "detalle": "El IVA facturado no corresponde al 19 % de la base gravable",
+  "monto_cop": 6448
+ },
+ {
+  "tipo": "Casi duplicado",
+  "numero": "MIV3699",
+  "archivo": "ad8309990002600003699.xml",
+  "proveedor": "MANTENIMIENTOS INDUSTRIALES MIV S.A.S.",
+  "detalle": "Mismo servicio y valor que MIV3685, 3 dias despues",
+  "monto_cop": 8568000
+ },
+ {
+  "tipo": "Casi duplicado",
+  "numero": "MIV3700",
+  "archivo": "ad8309990002600003700.xml",
+  "proveedor": "MANTENIMIENTOS INDUSTRIALES MIV S.A.S.",
+  "detalle": "Mismo servicio y valor que MIV3681, 3 dias despues",
+  "monto_cop": 8568000
+ },
+ {
+  "tipo": "Casi duplicado",
+  "numero": "MIV3701",
+  "archivo": "ad8309990002600003701.xml",
+  "proveedor": "MANTENIMIENTOS INDUSTRIALES MIV S.A.S.",
+  "detalle": "Mismo servicio y valor que MIV3671, 8 dias despues",
+  "monto_cop": 5712000
+ },
+ {
+  "tipo": "Casi duplicado",
+  "numero": "LCA3319",
+  "archivo": "ad9012627282600003319.xml",
+  "proveedor": "LABORATORIO CALIDAD AGRO S.A.S.",
+  "detalle": "Mismo servicio y valor que LCA3317, 6 dias despues",
+  "monto_cop": 425673
+ },
+ {
+  "tipo": "Casi duplicado",
+  "numero": "LCA3320",
+  "archivo": "ad9012627282600003320.xml",
+  "proveedor": "LABORATORIO CALIDAD AGRO S.A.S.",
+  "detalle": "Mismo servicio y valor que LCA3311, 9 dias despues",
+  "monto_cop": 2126851
+ }
+]

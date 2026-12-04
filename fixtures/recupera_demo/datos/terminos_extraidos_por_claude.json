@@ -1,0 +1,46 @@
+[
+ {
+  "contrato": "CT-2026-014",
+  "archivo": "contrato_transportes_del_valle.txt",
+  "contraparte_nit": "900111222",
+  "contraparte": "Transportes del Valle S.A.S.",
+  "rol_contraparte": "proveedor",
+  "vigencia": {"desde": "2026-01-01", "hasta": "2026-12-31"},
+  "items": [
+   {"item_id": "FLETE_PAL_BUN", "descripcion": "Viaje sencillo tractomula Palmira - Buenaventura", "unidad": "viaje", "precio_unitario": 1850000, "incluye_iva": false, "clausula": "TERCERA", "precio_modificable_solo_por": "otrosi firmado"}
+  ],
+  "descuentos": [
+   {"tipo": "volumen_mensual", "condicion": "mas de 40 viajes en un mismo mes calendario", "umbral": 40, "comparador": ">", "porcentaje": 5, "base": "valor total facturado por fletes del mes", "forma": "nota credito dentro de 15 dias tras cierre de mes", "clausula": "CUARTA"}
+  ],
+  "pago": {"plazo_dias": 30, "clausula": "QUINTA"}
+ },
+ {
+  "contrato": "AS-2026-03",
+  "archivo": "contrato_agroinsumos_del_pacifico.txt",
+  "contraparte_nit": "900333444",
+  "contraparte": "Agroinsumos del Pacifico S.A.S.",
+  "rol_contraparte": "proveedor",
+  "vigencia": {"desde": "2026-01-01", "hasta": "2026-06-30"},
+  "items": [
+   {"item_id": "UREA_46_50KG", "descripcion": "Urea granulada 46% bulto 50 kg", "unidad": "bulto", "precio_unitario": 165000, "incluye_iva": false, "clausula": "1"}
+  ],
+  "descuentos": [
+   {"tipo": "pronto_pago", "condicion": "pago dentro de 10 dias calendario desde la fecha de la factura", "dias_max": 10, "porcentaje": 2, "base": "valor total de la factura", "forma": "nota credito o descuento en el pago", "clausula": "3"}
+  ],
+  "pago": {"plazo_dias": 30, "clausula": "3"}
+ },
+ {
+  "contrato": "CV-2026-007",
+  "archivo": "contrato_venta_distribuidora_andina.txt",
+  "contraparte_nit": "860222333",
+  "contraparte": "Distribuidora Andina S.A.",
+  "rol_contraparte": "cliente",
+  "vigencia": {"desde": "2026-01-01", "hasta": "2026-12-31"},
+  "items": [
+   {"item_id": "PULPA_MARACUYA_KG", "descripcion": "Pulpa de maracuya congelada a granel", "unidad": "kg", "precio_unitario": 8400, "incluye_iva": false, "excluido_iva": true, "clausula": "2", "precio_modificable_solo_por": "aprobacion escrita de la gerencia comercial"}
+  ],
+  "descuentos": [],
+  "obligaciones_facturacion": {"facturar_cada_remision": true, "plazo_dias_habiles": 5, "clausula": "3"},
+  "pago": {"plazo_dias": 30, "clausula": "4"}
+ }
+]

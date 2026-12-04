@@ -1,0 +1,30 @@
+# Recupera: cómo se usa Claude. Los IDs de modelo, los precios y la tasa de cambio viven aquí y no en el código.
+# Antes de cada despliegue, confirmar los precios en https://platform.claude.com/docs/en/about-claude/pricing
+# La clave de la API no va aquí: se lee de ANTHROPIC_API_KEY, que en producción sale de Secret Manager.
+
+modelos:
+  rapido: claude-haiku-5-5        # clasificar líneas
+  medio: claude-sonnet-5-5        # leer contratos y explicar hallazgos
+  experto: claude-opus-5-5        # casos dudosos y resumen ejecutivo
+
+# USD por millón de tokens. Escritura de caché de 5 minutos = 1,25 x entrada.
+# Haiku 5.5 cobra 0,50 / 2,50 si el prompt pasa de 100.000 tokens; los lotes de Recupera quedan muy por debajo.
+precios_usd_mtok:
+  claude-haiku-5-5:  {entrada: 0.10, salida: 0.50, cache_escritura: 0.125, cache_lectura: 0.01}
+  claude-sonnet-5-5: {entrada: 2.00, salida: 10.00, cache_escritura: 2.50, cache_lectura: 0.10}
+  claude-opus-5-5:   {entrada: 4.00, salida: 20.00, cache_escritura: 5.00, cache_lectura: 0.20}
+descuento_batch: 0.5              # la Batch API cobra la mitad de todos los tokens
+cop_por_usd: 3500                 # tasa para mostrar costos en pesos; ajustarla en cada despliegue
+
+tope_costo_usd: 20                # tope por auditoría si la auditoría no fija otro; al llegar, se pausa y avisa
+respaldo_servidor: true           # si Opus o Sonnet se niegan por seguridad, la API reintenta con otro modelo
+batch_intervalo_s: 30             # cada cuánto se consulta un batch
+batch_espera_max_s: 86400         # un batch puede tardar hasta 24 horas
+
+etapas:
+  # salida_estimada: tokens de salida (con razonamiento) que se suponen al estimar el costo antes de enviar
+  extraer_terminos:  {modelo: medio,   esfuerzo: high,   max_tokens: 16000, salida_estimada: 3000}
+  clasificar_lineas: {modelo: rapido,  esfuerzo: low,    max_tokens: 8000,  salida_estimada: 1500, facturas_por_lote: 25}
+  decidir_dudosos:   {modelo: experto, esfuerzo: high,   max_tokens: 16000, salida_estimada: 2500, casos_por_lote: 20}
+  explicar_hallazgo: {modelo: medio,   esfuerzo: low,    max_tokens: 2000,  salida_estimada: 400, max_palabras: 120}
+  resumen_ejecutivo: {modelo: experto, esfuerzo: medium, max_tokens: 8000,  salida_estimada: 1500}

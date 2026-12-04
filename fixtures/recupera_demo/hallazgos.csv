@@ -1,0 +1,29 @@
+id,tipo,lado,referencia,contraparte,monto_cop,evidencia,metodo
+H01,Cartera vencida sin gestión,Tesoreria,LCE-5009,Distribuidora Andina S.A.,36450000,"Vencida hace 126 dias, sin recaudo",Reglas
+H02,Cartera vencida sin gestión,Tesoreria,LCE-5042,Exportadora Frutos del Valle S.A.S.,35600000,"Vencida hace 164 dias, sin recaudo",Reglas
+H03,Cartera vencida sin gestión,Tesoreria,LCE-5043,Exportadora Frutos del Valle S.A.S.,23000000,"Vencida hace 132 dias, sin recaudo",Reglas
+H04,Despacho sin facturar,Ventas,REM-2101,Distribuidora Andina S.A.,21000000,2.500 kg despachados el 2026-03-08 sin factura (cl. 3),Reglas
+H05,Despacho sin facturar,Ventas,REM-2102,Distribuidora Andina S.A.,21000000,2.500 kg despachados el 2026-06-15 sin factura (cl. 3),Reglas
+H06,Despacho sin facturar,Ventas,REM-2100,Distribuidora Andina S.A.,12600000,1.500 kg despachados el 2026-04-27 sin factura (cl. 3),Reglas
+H07,Casi duplicado,Compras,MAN1031,Mantenimientos Industriales MIV S.A.S.,9049950,"Igual a MAN-1003 (mismo valor y servicio, 6 dias despues)",Reglas + Claude (Opus)
+H08,Cartera vencida sin gestión,Tesoreria,LCE-5039,Exportadora Frutos del Valle S.A.S.,8900000,"Vencida hace 109 dias, sin recaudo",Reglas
+H09,Casi duplicado,Compras,MAN1032,Mantenimientos Industriales MIV S.A.S.,8526350,"Igual a MAN-1027 (mismo valor y servicio, 6 dias despues)",Reglas + Claude (Opus)
+H10,Pago duplicado,Compras,MAN-1026,Mantenimientos Industriales MIV S.A.S.,6178480,Factura pagada 2 veces,Reglas
+H11,Pago duplicado,Compras,SEG-1015,Seguridad Privada Centinela Ltda.,5589430,Factura pagada 2 veces,Reglas
+H12,Descuento no aplicado,Compras,Fletes mes 03/2026 (44 viajes),Transportes del Valle S.A.S.,4843300,44 viajes > 40; sin nota credito del 5 % (cl. CUARTA),Reglas + Claude
+H13,Pago duplicado,Compras,EMP-1016,Empaques Cali Ltda.,1710030,Factura pagada 2 veces,Reglas
+H14,Venta por debajo del contrato,Ventas,LCE-5009,Distribuidora Andina S.A.,1350000,Facturado 8.100/kg vs 8.400 pactado (cl. 2),Reglas + Claude
+H15,Venta por debajo del contrato,Ventas,LCE-5024,Distribuidora Andina S.A.,1200000,Facturado 8.100/kg vs 8.400 pactado (cl. 2),Reglas + Claude
+H16,Venta por debajo del contrato,Ventas,LCE-5006,Distribuidora Andina S.A.,900000,Facturado 8.100/kg vs 8.400 pactado (cl. 2),Reglas + Claude
+H17,Venta por debajo del contrato,Ventas,LCE-5007,Distribuidora Andina S.A.,450000,Facturado 8.100/kg vs 8.400 pactado (cl. 2),Reglas + Claude
+H18,Venta por debajo del contrato,Ventas,LCE-5028,Distribuidora Andina S.A.,450000,Facturado 8.100/kg vs 8.400 pactado (cl. 2),Reglas + Claude
+H19,Venta por debajo del contrato,Ventas,LCE-5036,Distribuidora Andina S.A.,450000,Facturado 8.100/kg vs 8.400 pactado (cl. 2),Reglas + Claude
+H20,Descuento no aplicado,Compras,AGR-1016,Agroinsumos del Pacifico S.A.S.,431970,Pagada en 5 dias sin el 2 % de pronto pago (cl. 3),Reglas + Claude
+H21,Descuento no aplicado,Compras,AGR-1021,Agroinsumos del Pacifico S.A.S.,259182,Pagada en 9 dias sin el 2 % de pronto pago (cl. 3),Reglas + Claude
+H22,Descuento no aplicado,Compras,AGR-1006,Agroinsumos del Pacifico S.A.S.,157080,Pagada en 10 dias sin el 2 % de pronto pago (cl. 3),Reglas + Claude
+H23,Precio distinto al pactado,Compras,TRA-1007,Transportes del Valle S.A.S.,119000,Facturado 1.950.000 vs 1.850.000 pactado (cl. TERCERA),Reglas + Claude
+H24,Precio distinto al pactado,Compras,TRA-1029,Transportes del Valle S.A.S.,119000,Facturado 1.950.000 vs 1.850.000 pactado (cl. TERCERA),Reglas + Claude
+H25,Precio distinto al pactado,Compras,TRA-1063,Transportes del Valle S.A.S.,119000,Facturado 1.950.000 vs 1.850.000 pactado (cl. TERCERA),Reglas + Claude
+H26,Precio distinto al pactado,Compras,TRA-1071,Transportes del Valle S.A.S.,119000,Facturado 1.950.000 vs 1.850.000 pactado (cl. TERCERA),Reglas + Claude
+H27,Precio distinto al pactado,Compras,TRA-1164,Transportes del Valle S.A.S.,119000,Facturado 1.950.000 vs 1.850.000 pactado (cl. TERCERA),Reglas + Claude
+H28,Precio distinto al pactado,Compras,TRA-1190,Transportes del Valle S.A.S.,119000,Facturado 1.950.000 vs 1.850.000 pactado (cl. TERCERA),Reglas + Claude

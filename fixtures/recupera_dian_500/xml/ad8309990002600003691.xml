@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<AttachedDocument xmlns="urn:oasis:names:specification:ubl:schema:xsd:AttachedDocument-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+  <ext:UBLExtensions><ext:UBLExtension><ext:ExtensionContent><!-- Firma digital omitida: documento de prueba ficticio --></ext:ExtensionContent></ext:UBLExtension></ext:UBLExtensions>
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:CustomizationID>Documentos adjuntos</cbc:CustomizationID>
+  <cbc:ProfileID>Factura Electrónica de Venta</cbc:ProfileID>
+  <cbc:ProfileExecutionID>2</cbc:ProfileExecutionID>
+  <cbc:ID>MIV3691</cbc:ID>
+  <cbc:IssueDate>2026-05-18</cbc:IssueDate>
+  <cbc:IssueTime>13:25:10-05:00</cbc:IssueTime>
+  <cbc:DocumentType>Contenedor de Factura Electrónica</cbc:DocumentType>
+  <cbc:ParentDocumentID>MIV3691</cbc:ParentDocumentID>
+  <cac:SenderParty><cac:PartyTaxScheme><cbc:RegistrationName>MANTENIMIENTOS INDUSTRIALES MIV S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeAgencyID="195" schemeID="5" schemeName="31">830999000</cbc:CompanyID><cbc:TaxLevelCode listName="48">O-13</cbc:TaxLevelCode><cac:TaxScheme><cbc:ID>01</cbc:ID><cbc:Name>IVA</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme></cac:SenderParty>
+  <cac:ReceiverParty><cac:PartyTaxScheme><cbc:RegistrationName>AGROINDUSTRIAL LA CEIBA S.A.S.</cbc:RegistrationName><cbc:CompanyID schemeAgencyID="195" schemeID="4" schemeName="31">901555123</cbc:CompanyID><cbc:TaxLevelCode listName="48">O-13</cbc:TaxLevelCode><cac:TaxScheme><cbc:ID>01</cbc:ID><cbc:Name>IVA</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme></cac:ReceiverParty>
+  <cac:Attachment><cac:ExternalReference>
+    <cbc:MimeCode>text/xml</cbc:MimeCode>
+    <cbc:EncodingCode>UTF-8</cbc:EncodingCode>
+    <cbc:Description><![CDATA[<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2" xmlns:sts="dian:gov:co:facturaelectronica:Structures-2-1" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+  <ext:UBLExtensions>
+    <ext:UBLExtension><ext:ExtensionContent>
+      <sts:DianExtensions>
+        <sts:InvoiceControl>
+          <sts:InvoiceAuthorization>187645086703083</sts:InvoiceAuthorization>
+          <sts:AuthorizationPeriod><cbc:StartDate>2025-07-01</cbc:StartDate><cbc:EndDate>2027-07-01</cbc:EndDate></sts:AuthorizationPeriod>
+          <sts:AuthorizedInvoices><sts:Prefix>MIV</sts:Prefix><sts:From>1</sts:From><sts:To>50000</sts:To></sts:AuthorizedInvoices>
+        </sts:InvoiceControl>
+        <sts:InvoiceSource><cbc:IdentificationCode listAgencyID="6" listAgencyName="United Nations Economic Commission for Europe" listSchemeURI="urn:oasis:names:specification:ubl:codelist:gc:CountryIdentificationCode-2.1">CO</cbc:IdentificationCode></sts:InvoiceSource>
+        <sts:SoftwareProvider>
+          <sts:ProviderID schemeAgencyID="195" schemeID="5" schemeName="31">830999000</sts:ProviderID>
+          <sts:SoftwareID schemeAgencyID="195">00000000-0000-0000-0000-830999000000</sts:SoftwareID>
+        </sts:SoftwareProvider>
+        <sts:SoftwareSecurityCode schemeAgencyID="195">fd4a3b3707d9c64d5acfd0598fc1619981dc5a9b918faa868edd892872e1d9f77ffa15a61cabe814f10ca08db7ed96a4</sts:SoftwareSecurityCode>
+        <sts:AuthorizationProvider><sts:AuthorizationProviderID schemeAgencyID="195" schemeID="4" schemeName="31">800197268</sts:AuthorizationProviderID></sts:AuthorizationProvider>
+        <sts:QRCode>NumFac: MIV3691 FecFac: 2026-05-18 HorFac: 13:25:10-05:00 NitFac: 830999000 DocAdq: 901555123 ValFac: 4800000.00 ValIva: 912000.00 ValOtroIm: 0.00 ValTolFac: 5712000.00 CUFE: 5e5e2df728bf5d00f4ec3b431cef5a9ce5e8fcdc84406828fb1a2f03ad0a3586adb25e8385592f7d9e1e8625884431e1 https://catalogo-vpfe-hab.dian.gov.co/document/searchqr?documentkey=5e5e2df728bf5d00f4ec3b431cef5a9ce5e8fcdc84406828fb1a2f03ad0a3586adb25e8385592f7d9e1e8625884431e1</sts:QRCode>
+      </sts:DianExtensions>
+    </ext:ExtensionContent></ext:UBLExtension>
+    <ext:UBLExtension><ext:ExtensionContent><!-- Firma digital XAdES omitida: documento de prueba ficticio --></ext:ExtensionContent></ext:UBLExtension>
+  </ext:UBLExtensions>
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:CustomizationID>10</cbc:CustomizationID>
+  <cbc:ProfileID>DIAN 2.1: Factura Electrónica de Venta</cbc:ProfileID>
+  <cbc:ProfileExecutionID>2</cbc:ProfileExecutionID>
+  <cbc:ID>MIV3691</cbc:ID>
+  <cbc:UUID schemeID="2" schemeName="CUFE-SHA384">5e5e2df728bf5d00f4ec3b431cef5a9ce5e8fcdc84406828fb1a2f03ad0a3586adb25e8385592f7d9e1e8625884431e1</cbc:UUID>
+  <cbc:IssueDate>2026-05-18</cbc:IssueDate>
+  <cbc:IssueTime>13:25:10-05:00</cbc:IssueTime>
+  <cbc:DueDate>2026-06-17</cbc:DueDate>
+  <cbc:InvoiceTypeCode>01</cbc:InvoiceTypeCode>
+  <cbc:Note>DOCUMENTO DE PRUEBA FICTICIO - SIN VALIDEZ FISCAL. </cbc:Note>
+  <cbc:DocumentCurrencyCode listAgencyID="6" listAgencyName="United Nations Economic Commission for Europe" listID="ISO 4217 Alpha">COP</cbc:DocumentCurrencyCode>
+  <cbc:LineCountNumeric>1</cbc:LineCountNumeric>
+  <cac:OrderReference><cbc:ID>OC-13116</cbc:ID></cac:OrderReference>
+  <cac:AccountingSupplierParty>
+    <cbc:AdditionalAccountID>1</cbc:AdditionalAccountID>
+    <cac:Party>
+      <cac:PartyName><cbc:Name>MANTENIMIENTOS INDUSTRIALES MIV S.A.S.</cbc:Name></cac:PartyName>
+      <cac:PhysicalLocation><cac:Address>
+        <cbc:ID>76520</cbc:ID><cbc:CityName>PALMIRA</cbc:CityName>
+        <cbc:CountrySubentity>VALLE DEL CAUCA</cbc:CountrySubentity><cbc:CountrySubentityCode>76</cbc:CountrySubentityCode>
+        <cac:AddressLine><cbc:Line>CALLE 65 # 5-18</cbc:Line></cac:AddressLine>
+        <cac:Country><cbc:IdentificationCode>CO</cbc:IdentificationCode><cbc:Name languageID="es">Colombia</cbc:Name></cac:Country>
+      </cac:Address></cac:PhysicalLocation>
+      <cac:PartyTaxScheme>
+        <cbc:RegistrationName>MANTENIMIENTOS INDUSTRIALES MIV S.A.S.</cbc:RegistrationName>
+        <cbc:CompanyID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)" schemeID="5" schemeName="31">830999000</cbc:CompanyID>
+        <cbc:TaxLevelCode listName="48">O-13</cbc:TaxLevelCode>
+        <cac:TaxScheme><cbc:ID>01</cbc:ID><cbc:Name>IVA</cbc:Name></cac:TaxScheme>
+      </cac:PartyTaxScheme>
+      <cac:PartyLegalEntity>
+        <cbc:RegistrationName>MANTENIMIENTOS INDUSTRIALES MIV S.A.S.</cbc:RegistrationName>
+        <cbc:CompanyID schemeAgencyID="195" schemeID="5" schemeName="31">830999000</cbc:CompanyID>
+      </cac:PartyLegalEntity>
+      <cac:Contact><cbc:ElectronicMail>facturacion@miv.example</cbc:ElectronicMail></cac:Contact>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty>
+    <cbc:AdditionalAccountID>1</cbc:AdditionalAccountID>
+    <cac:Party>
+      <cac:PartyName><cbc:Name>AGROINDUSTRIAL LA CEIBA S.A.S.</cbc:Name></cac:PartyName>
+      <cac:PhysicalLocation><cac:Address>
+        <cbc:ID>76520</cbc:ID><cbc:CityName>PALMIRA</cbc:CityName>
+        <cbc:CountrySubentity>VALLE DEL CAUCA</cbc:CountrySubentity><cbc:CountrySubentityCode>76</cbc:CountrySubentityCode>
+        <cac:AddressLine><cbc:Line>KM 3 VIA PALMIRA - CANDELARIA</cbc:Line></cac:AddressLine>
+        <cac:Country><cbc:IdentificationCode>CO</cbc:IdentificationCode><cbc:Name languageID="es">Colombia</cbc:Name></cac:Country>
+      </cac:Address></cac:PhysicalLocation>
+      <cac:PartyTaxScheme>
+        <cbc:RegistrationName>AGROINDUSTRIAL LA CEIBA S.A.S.</cbc:RegistrationName>
+        <cbc:CompanyID schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)" schemeID="4" schemeName="31">901555123</cbc:CompanyID>
+        <cbc:TaxLevelCode listName="48">O-13</cbc:TaxLevelCode>
+        <cac:TaxScheme><cbc:ID>01</cbc:ID><cbc:Name>IVA</cbc:Name></cac:TaxScheme>
+      </cac:PartyTaxScheme>
+      <cac:PartyLegalEntity>
+        <cbc:RegistrationName>AGROINDUSTRIAL LA CEIBA S.A.S.</cbc:RegistrationName>
+        <cbc:CompanyID schemeAgencyID="195" schemeID="4" schemeName="31">901555123</cbc:CompanyID>
+      </cac:PartyLegalEntity>
+      <cac:Contact><cbc:ElectronicMail>facturacion@laceiba.example</cbc:ElectronicMail></cac:Contact>
+    </cac:Party>
+  </cac:AccountingCustomerParty>
+  <cac:PaymentMeans>
+    <cbc:ID>2</cbc:ID>
+    <cbc:PaymentMeansCode>42</cbc:PaymentMeansCode>
+    <cbc:PaymentDueDate>2026-06-17</cbc:PaymentDueDate>
+  </cac:PaymentMeans>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="COP">912000.00</cbc:TaxAmount>
+    <cac:TaxSubtotal>
+      <cbc:TaxableAmount currencyID="COP">4800000.00</cbc:TaxableAmount>
+      <cbc:TaxAmount currencyID="COP">912000.00</cbc:TaxAmount>
+      <cac:TaxCategory><cbc:Percent>19.00</cbc:Percent><cac:TaxScheme><cbc:ID>01</cbc:ID><cbc:Name>IVA</cbc:Name></cac:TaxScheme></cac:TaxCategory>
+    </cac:TaxSubtotal>
+  </cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="COP">4800000.00</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="COP">4800000.00</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="COP">5712000.00</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="COP">5712000.00</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="UND">2</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="COP">4800000.00</cbc:LineExtensionAmount>
+    <cac:TaxTotal>
+      <cbc:TaxAmount currencyID="COP">912000.00</cbc:TaxAmount>
+      <cac:TaxSubtotal>
+        <cbc:TaxableAmount currencyID="COP">4800000.00</cbc:TaxableAmount>
+        <cbc:TaxAmount currencyID="COP">912000.00</cbc:TaxAmount>
+        <cac:TaxCategory><cbc:Percent>19.00</cbc:Percent><cac:TaxScheme><cbc:ID>01</cbc:ID><cbc:Name>IVA</cbc:Name></cac:TaxScheme></cac:TaxCategory>
+      </cac:TaxSubtotal>
+    </cac:TaxTotal>
+    <cac:Item>
+      <cbc:Description>Mantenimiento preventivo linea de pulpa</cbc:Description>
+      <cac:StandardItemIdentification><cbc:ID schemeID="999" schemeName="Estándar de adopción del contribuyente">MTO-PREV</cbc:ID></cac:StandardItemIdentification>
+    </cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="COP">2400000.00</cbc:PriceAmount><cbc:BaseQuantity unitCode="UND">1</cbc:BaseQuantity></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>]]></cbc:Description>
+  </cac:ExternalReference></cac:Attachment>
+  <cac:ParentDocumentLineReference><cbc:LineID>1</cbc:LineID><cac:DocumentReference>
+    <cbc:ID>MIV3691</cbc:ID>
+    <cbc:UUID schemeName="CUFE-SHA384">5e5e2df728bf5d00f4ec3b431cef5a9ce5e8fcdc84406828fb1a2f03ad0a3586adb25e8385592f7d9e1e8625884431e1</cbc:UUID>
+    <cbc:IssueDate>2026-05-18</cbc:IssueDate>
+    <cbc:DocumentType>ApplicationResponse</cbc:DocumentType>
+    <cac:ResultOfVerification>
+      <cbc:ValidatorID>Unidad Especial Dirección de Impuestos y Aduanas Nacionales</cbc:ValidatorID>
+      <cbc:ValidationResultCode>02</cbc:ValidationResultCode>
+      <cbc:ValidationDate>2026-05-18</cbc:ValidationDate>
+      <cbc:ValidationTime>13:25:10-05:00</cbc:ValidationTime>
+    </cac:ResultOfVerification>
+  </cac:DocumentReference></cac:ParentDocumentLineReference>
+</AttachedDocument>
