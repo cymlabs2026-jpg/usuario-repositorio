@@ -295,11 +295,13 @@ def test_demo_casi_duplicados_pasan_por_el_decisor(demo_auditada, motor):
     vistos = []
 
     def decidir(candidatos):
-        vistos.extend(c.referencia for c in candidatos)
-        return []                                         # el decisor rechaza todo
+        vistos.extend((c.referencia, c.requiere_decision) for c in candidatos)
+        return []                       # el decisor rechaza todo: solo puede quitar los dudosos
     otra = ontologia.crear_auditoria(motor, *demo.PERIODO, demo.CORTE)
     r2 = auditoria.ejecutar(motor, otra, decidir=decidir)
-    assert sorted(vistos) == ["MAN1031", "MAN1032"] and r2["hallazgos"] == 26
+    assert sorted(ref for ref, dudoso in vistos if dudoso) == ["MAN1031", "MAN1032"]
+    assert r2["revisados"] == len(vistos) > 2      # también ve los de monto alto
+    assert r2["hallazgos"] == 26
 
 
 # --- 9. IVA mal liquidado -----------------------------------------------------------------------------

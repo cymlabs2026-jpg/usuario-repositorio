@@ -3,7 +3,7 @@
 Paso 4 (sin Claude): una línea de una contraparte con contrato vigente se asigna a su ítem cuando no hay duda:
 - el contrato tiene un solo ítem, o
 - la descripción comparte palabras con un único ítem del contrato.
-Lo que queda sin clasificar lo resolverá Claude Haiku en el paso 5 (lotes de 25 facturas). El analista puede
+Lo que queda sin clasificar lo resuelve Claude Haiku (`claude.etapas.clasificar_lineas`, lotes de 25 facturas). El analista puede
 corregir cualquier clasificación (`clasificada_por = "manual"`), y esas no se tocan.
 """
 from __future__ import annotations
@@ -31,27 +31,39 @@ def elegir_item(descripcion: str, items: list[dict]) -> tuple[dict | None, float
     return None, 0.0
 
 
-def clasificar_sin_claude(motor: Engine) -> dict:
-    """Asigna ítems a las líneas que aún no tienen. Devuelve cuántas se asignaron y cuántas quedan para Claude."""
+def pendientes(motor: Engine, incluir_vistas_por_claude: bool = True) -> list[dict]:
+    """Líneas de facturas (no notas) sin ítem, de contrapartes con contrato vigente, con sus ítems candidatos.
+
+    Con `incluir_vistas_por_claude=False` se omiten las que Claude ya vio (para no volver a enviarlas)."""
     with motor.connect() as cx:
         cons = cx.execute(select(contratos)).mappings().all()
         items = [dict(i) for i in cx.execute(select(items_contractuales)).mappings()]
-        pendientes = cx.execute(
-            select(lineas_fe.c.id, lineas_fe.c.descripcion, facturas_fe.c.direccion, facturas_fe.c.nit_emisor,
-                   facturas_fe.c.nit_receptor, facturas_fe.c.fecha_emision)
-            .join(facturas_fe, facturas_fe.c.id == lineas_fe.c.factura_id)
-            .where(lineas_fe.c.item_contractual_id.is_(None), lineas_fe.c.sin_contrato.is_(False),
-                   facturas_fe.c.tipo == "factura")).mappings().all()
-    asignadas, sin_resolver = [], 0
-    for ln in pendientes:
+        q = (select(lineas_fe.c.id, lineas_fe.c.factura_id, lineas_fe.c.descripcion, lineas_fe.c.cantidad,
+                    lineas_fe.c.unidad, lineas_fe.c.precio_unitario, facturas_fe.c.direccion,
+                    facturas_fe.c.nit_emisor, facturas_fe.c.nit_receptor, facturas_fe.c.fecha_emision)
+             .join(facturas_fe, facturas_fe.c.id == lineas_fe.c.factura_id)
+             .where(lineas_fe.c.item_contractual_id.is_(None), lineas_fe.c.sin_contrato.is_(False),
+                    facturas_fe.c.tipo == "factura"))
+        if not incluir_vistas_por_claude:
+            q = q.where(lineas_fe.c.clasificada_por.is_(None))
+        filas = cx.execute(q).mappings().all()
+    salida = []
+    for ln in filas:
         nit, lado = ((ln["nit_emisor"], "compra") if ln["direccion"] == "recibida" else (ln["nit_receptor"], "venta"))
         candidatos = [it for c in cons if c["nit_contraparte"] == nit and c["lado"] == lado
                       and (c["vigente_desde"] is None or ln["fecha_emision"] >= c["vigente_desde"])
                       and (c["vigente_hasta"] is None or ln["fecha_emision"] <= c["vigente_hasta"])
                       for it in items if it["contrato_id"] == c["id"]]
-        if not candidatos:
-            continue                       # contraparte sin contrato: no hay con qué comparar
-        it, conf = elegir_item(ln["descripcion"], candidatos)
+        if candidatos:                     # contraparte sin contrato: no hay con qué comparar
+            salida.append({**dict(ln), "candidatos": candidatos})
+    return salida
+
+
+def clasificar_sin_claude(motor: Engine) -> dict:
+    """Asigna ítems a las líneas que aún no tienen. Devuelve cuántas se asignaron y cuántas quedan para Claude."""
+    asignadas, sin_resolver = [], 0
+    for ln in pendientes(motor):
+        it, conf = elegir_item(ln["descripcion"], ln["candidatos"])
         if it:
             asignadas.append((ln["id"], it["id"], conf))
         else:

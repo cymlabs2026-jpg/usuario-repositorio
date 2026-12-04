@@ -1,4 +1,4 @@
-"""Lo común a las 8 reglas: el hallazgo propuesto y la forma de citar la evidencia."""
+"""Lo común a las reglas: el hallazgo propuesto y la forma de citar la evidencia."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -14,6 +14,7 @@ class HallazgoPropuesto:
     evidencia: list[dict] = field(default_factory=list)
     contrato_id: int | None = None
     requiere_decision: bool = False  # casos dudosos: los decide Claude (paso 5) y siempre el analista
+    confianza: float | None = None   # la que da Claude Opus al revisarlo; None si no pasó por Claude
 
 
 def ev_factura(fila, descripcion: str | None = None) -> dict:

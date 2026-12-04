@@ -1,5 +1,5 @@
 # Reglas de Ontara Recupera. Versión base; cada cliente ajusta los parámetros desde la app y se guarda una
-# versión nueva (tabla reglas_version). Las 8 reglas están en ontara/recupera/reglas/.
+# versión nueva (tabla reglas_version). Las 9 reglas están en ontara/recupera/reglas/.
 paquete: recupera
 version: 1
 parametros:
@@ -7,6 +7,10 @@ parametros:
   iva_tasa: 0.19                    # tarifa general de IVA para sumar al monto cuando el contrato fija precio antes de IVA
   tolerancia_pesos: 1               # diferencias menores o iguales a esto no son hallazgos (redondeos)
   confianza_minima_termino: 0.8     # términos de contrato con menos confianza no generan hallazgos hasta revisarlos
+
+  # --- Claude (paso 5) ---
+  confianza_minima_clasificacion: 0.7   # una línea se asigna al ítem que propone Claude solo con esta confianza
+  monto_revision_opus_cop: 20000000     # hallazgos desde este monto los revisa también Claude Opus (opina, no descarta)
 
   # --- 1. Precio distinto al pactado (compras) ---
   precio_tolerancia_pct: 0          # % por encima del precio pactado que se acepta
@@ -36,6 +40,8 @@ descripciones:
   iva_tasa: Tarifa de IVA para precios pactados antes de IVA (0,19 = 19 %)
   tolerancia_pesos: Diferencias de redondeo que se ignoran (COP)
   confianza_minima_termino: Confianza mínima de un término de contrato para usarlo (0 a 1)
+  confianza_minima_clasificacion: Confianza mínima para aceptar el ítem que Claude propone para una línea (0 a 1)
+  monto_revision_opus_cop: Monto desde el cual Claude Opus revisa también el hallazgo (COP)
   precio_tolerancia_pct: Margen aceptado sobre el precio pactado en compras (%)
   volumen_base_incluye_iva: La base del descuento por volumen incluye IVA
   volumen_plazo_nc_dias: Días tras el cierre del mes para recibir la nota crédito por volumen

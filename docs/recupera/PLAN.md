@@ -360,14 +360,38 @@ plan sin comentarlas, sigo con la recomendación de cada una.
    en `tests/test_recupera_reglas.py`. Decisiones tomadas:
    - Pago duplicado: los pagos se toman todos los cargados, aunque sean posteriores al corte (SEG-1015 se pagó por
      segunda vez el 16 de julio, un día después del corte). El monto es lo pagado de más, así los abonos no cuentan.
-   - Despacho sin facturar: días hábiles de lunes a viernes; **todavía no descuenta festivos de Colombia**.
+   - Despacho sin facturar: días hábiles de lunes a viernes sin festivos de Colombia (Ley 51 de 1983, con Pascua),
+     en `festivos.py` (aprobado el 4 dic 2026).
    - Cartera en riesgo: si hay reporte de cartera de Ontara se usa ese; si no, emitidas menos recaudos. No marca a
      clientes con un cobro ya ejecutado en el módulo Cartera.
    - Casi duplicados: salen como "dudosos" y pasan por un decisor (Claude Opus en el paso 5). Con la muestra de 500
      facturas DIAN, sin decisor marca los 5 sembrados más 37 candidatos de mantenimiento y vigilancia (servicios
      recurrentes sin contrato y con el mismo valor). Ese ruido es justo lo que debe filtrar Opus.
-   - La muestra DIAN trae 5 casos de "IVA mal liquidado", que no está entre las 8 reglas (pregunta P14).
-5. Claude: etapas, esquemas, caché, Batch, conteo de tokens, `uso_claude`, tope de costo.
+   - La muestra DIAN trae 5 casos de "IVA mal liquidado" (P14). **Regla 9 aprobada y hecha** (4 dic 2026), solo con
+     código: IVA cobrado (TaxSubtotal del encabezado, esquema 01) menos base gravable por tarifa; solo el exceso,
+     categoría `impuestos`. Encuentra los 5 sembrados con el monto exacto y no cambia los 28 de la demo. El lector
+     guarda ahora el detalle de impuestos (`facturas_fe.impuestos_detalle`).
+5. ~~Claude~~ (hecho 4 dic 2026, con respuestas grabadas; falta una corrida real con clave): `claude/config.py` lee
+   `reglas/recupera_claude.yaml` (modelos, precios, tasa de cambio y tope; nada de eso en el código),
+   `claude/cliente.py`, `claude/esquemas.py`, `claude/seudonimos.py`, `claude/etapas.py`, `claude/prompts/` y
+   `auditoria.auditar`. 11 pruebas en `tests/test_recupera_claude.py`. Cómo quedó:
+   - Cada solicitud cuenta tokens con `count_tokens`, estima el costo y revisa el tope de la auditoría; si se pasaría,
+     la auditoría queda `pausada` y se avisa. Correrla de nuevo con un tope mayor sigue sin duplicar ni volver a pagar
+     lo hecho.
+   - Salida estructurada con JSON Schema y validación propia de cada etapa; si falla, un reintento diciendo qué falló
+     y luego revisión humana. Instrucciones fijas en `system` con caché. Opus y Sonnet con respaldo del servidor si
+     se niegan; Haiku no lo tiene.
+   - Auditoría histórica: clasificación y explicaciones por la Batch API (mitad de precio). Mensual: en línea.
+   - Seudónimos: NIT (con o sin puntos y DV), razones sociales (S.A.S., S.A., LTDA.) y cédulas anunciadas se cambian
+     por alias antes de enviar; los precios no. Límites: el nombre de una persona fuera del directorio y las páginas
+     escaneadas (van como imagen, una página a la vez) no se pueden seudonimizar.
+   - Casos para Opus: los dudosos de las reglas (los quita si no son fuga, con la razón en `descartados_por_claude`)
+     y los de monto alto (`monto_revision_opus_cop`, 20 millones por defecto), que nunca quita: su opinión queda
+     como evidencia.
+   - Explicación por hallazgo con Sonnet en JSON (recuperable, explicación, soporte, acción; máximo 120 palabras) y
+     resumen ejecutivo con Opus, con recuperable, en riesgo e impuestos en párrafos separados.
+   - Precios usados (USD por millón, entrada/salida): Haiku 5.5 0,10/0,50, Sonnet 5.5 2/10, Opus 5.5 4/20; caché
+     1,25x al escribir; tasa 3.500 COP por USD. Hay que confirmarlos antes de cada despliegue.
 6. Validación del analista en la app y estados del hallazgo.
 7. Reportes y honorarios.
 8. Punta a punta con la demo (`python -m ontara.recupera auditar --demo fixtures/recupera_demo`, que imprime hallazgos,
