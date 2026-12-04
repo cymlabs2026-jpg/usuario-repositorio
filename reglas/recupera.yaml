@@ -1,0 +1,48 @@
+# Reglas de Ontara Recupera. Versión base; cada cliente ajusta los parámetros desde la app y se guarda una
+# versión nueva (tabla reglas_version). Las 8 reglas están en ontara/recupera/reglas/.
+paquete: recupera
+version: 1
+parametros:
+  # --- Generales ---
+  iva_tasa: 0.19                    # tarifa general de IVA para sumar al monto cuando el contrato fija precio antes de IVA
+  tolerancia_pesos: 1               # diferencias menores o iguales a esto no son hallazgos (redondeos)
+  confianza_minima_termino: 0.8     # términos de contrato con menos confianza no generan hallazgos hasta revisarlos
+
+  # --- 1. Precio distinto al pactado (compras) ---
+  precio_tolerancia_pct: 0          # % por encima del precio pactado que se acepta
+
+  # --- 2. Descuento por volumen no aplicado ---
+  volumen_base_incluye_iva: true    # la base del descuento es el total facturado con IVA (como en la demo)
+  volumen_plazo_nc_dias: 15         # días después del cierre del mes para recibir la nota crédito, si el contrato no lo dice
+
+  # --- 3. Pronto pago no tomado ---
+  pronto_pago_tolerancia_pct: 0.5   # el pago se considera "por el valor completo" si cubre el total menos este %
+
+  # --- 5. Factura casi duplicada ---
+  casi_duplicada_dias: 15           # días máximos entre las dos facturas
+  casi_duplicada_excluir_recurrentes: true  # no comparar ítems recurrentes con contrato (viajes, bultos)
+
+  # --- 6. Venta por debajo del contrato ---
+  venta_tolerancia_pct: 0
+
+  # --- 7. Despacho sin facturar ---
+  despacho_plazo_dias_habiles: 5    # si el contrato no fija otro plazo
+
+  # --- 8. Cartera vencida sin gestión (dinero en riesgo, nunca suma al recuperable) ---
+  cartera_dias_vencida: 60          # días después del vencimiento sin recaudo
+  cartera_plazo_dias: 30            # plazo si la factura no trae fecha de vencimiento ni hay contrato
+
+descripciones:
+  iva_tasa: Tarifa de IVA para precios pactados antes de IVA (0,19 = 19 %)
+  tolerancia_pesos: Diferencias de redondeo que se ignoran (COP)
+  confianza_minima_termino: Confianza mínima de un término de contrato para usarlo (0 a 1)
+  precio_tolerancia_pct: Margen aceptado sobre el precio pactado en compras (%)
+  volumen_base_incluye_iva: La base del descuento por volumen incluye IVA
+  volumen_plazo_nc_dias: Días tras el cierre del mes para recibir la nota crédito por volumen
+  pronto_pago_tolerancia_pct: Diferencia aceptada para considerar un pago completo (%)
+  casi_duplicada_dias: Días máximos entre dos facturas casi iguales
+  casi_duplicada_excluir_recurrentes: Excluir ítems recurrentes con contrato de los casi duplicados
+  venta_tolerancia_pct: Margen aceptado bajo el precio pactado en ventas (%)
+  despacho_plazo_dias_habiles: Días hábiles para facturar una remisión
+  cartera_dias_vencida: Días después del vencimiento para marcar cartera en riesgo
+  cartera_plazo_dias: Plazo de pago por defecto (días)

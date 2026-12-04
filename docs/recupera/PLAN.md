@@ -333,6 +333,7 @@ plan sin comentarlas, sigo con la recomendación de cada una.
 | P9 | Formato de reportes | Excel para tablas y seguimiento, DOCX para cartas |
 | P11 | Cloud Storage | Variable `ONTARA_BUCKET` por cliente; en local, una carpeta. Lo documento en el despliegue |
 | P12 | Prevención mensual "antes de pagar" | Con las facturas recibidas aún sin pagar; si el cliente puede enviar el archivo de pagos programados, se agrega después |
+| P14 | **Nueva.** La muestra de 500 facturas DIAN siembra "IVA mal liquidado" (IVA distinto al 19 % de la base). ¿Lo agrego como regla 9, con categoría impuestos? | Sí, como regla 9 solo de código (sin Claude), en el paso 5 o 7 |
 | P13 | **Nueva.** La demo estima tokens; el encargo pide tokens reales en la corrida de punta a punta. ¿Hay una clave de la cuenta comercial de C&M LABS para correrla? | Las pruebas usan respuestas grabadas y no gastan tokens. La corrida con tokens reales se hace cuando haya clave en Secret Manager (o en `ANTHROPIC_API_KEY` local) |
 
 ---
@@ -352,7 +353,20 @@ plan sin comentarlas, sigo con la recomendación de cada una.
      app solo conoce los reportes de paquetes; entran en el paso 6 con las páginas de Recupera.
    - El `AttachedDocument` de las pruebas está armado a mano (`tests/datos_recupera/`) y queda provisional hasta
      recibir uno real.
-4. Las 8 reglas con pruebas, sin Claude, usando `terminos_extraidos_por_claude.json` de la demo.
+4. ~~Las 8 reglas~~ (hecho 4 dic 2026): `reglas/recupera.yaml` (parámetros versionados), `contexto.py`,
+   `clasificacion.py` (líneas contra el catálogo sin Claude: contrato de un ítem o coincidencia de palabras),
+   `reglas/` (una función pura por regla) y `auditoria.py` (orquesta y registra). Resultado con la demo:
+   **28 de 28, COP 200.809.772, cero falsos positivos**, 96.859.772 recuperable y 103.950.000 en riesgo. 17 pruebas
+   en `tests/test_recupera_reglas.py`. Decisiones tomadas:
+   - Pago duplicado: los pagos se toman todos los cargados, aunque sean posteriores al corte (SEG-1015 se pagó por
+     segunda vez el 16 de julio, un día después del corte). El monto es lo pagado de más, así los abonos no cuentan.
+   - Despacho sin facturar: días hábiles de lunes a viernes; **todavía no descuenta festivos de Colombia**.
+   - Cartera en riesgo: si hay reporte de cartera de Ontara se usa ese; si no, emitidas menos recaudos. No marca a
+     clientes con un cobro ya ejecutado en el módulo Cartera.
+   - Casi duplicados: salen como "dudosos" y pasan por un decisor (Claude Opus en el paso 5). Con la muestra de 500
+     facturas DIAN, sin decisor marca los 5 sembrados más 37 candidatos de mantenimiento y vigilancia (servicios
+     recurrentes sin contrato y con el mismo valor). Ese ruido es justo lo que debe filtrar Opus.
+   - La muestra DIAN trae 5 casos de "IVA mal liquidado", que no está entre las 8 reglas (pregunta P14).
 5. Claude: etapas, esquemas, caché, Batch, conteo de tokens, `uso_claude`, tope de costo.
 6. Validación del analista en la app y estados del hallazgo.
 7. Reportes y honorarios.
